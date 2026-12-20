@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: keystack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-keystack_local_pass}
+      POSTGRES_DB: keystack
+    ports:
+      - "5432:5432"
+    volumes:
+      - keystack_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keystack"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  keystack:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://keystack:${POSTGRES_PASSWORD:-keystack_local_pass}@postgres:5432/keystack
+      DIRECT_URL: postgresql://keystack:${POSTGRES_PASSWORD:-keystack_local_pass}@postgres:5432/keystack
+    ports:
+      - "3000:3000"
+
+volumes:
+  keystack_pgdata:

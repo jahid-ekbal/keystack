@@ -4,30 +4,32 @@ Running record of UI element names, routes, form shapes, and flow gotchas discov
 
 ## Routes
 
-Page paths and their purpose.
-
-- `/` Home. Title `Next.js Starter Fullstack`. Header brand `NSF App` links to `/`, nav `Home` links to `/`, theme toggle button in nav. Main has `h1 Next.js Starter Fullstack`, `h2 Production grade Fullstack Next.js starter template`, `Click Me!` toast button.
+- `/` Public landing page (Magic UI hero, GridPattern, BorderBeam, NumberTicker, Marquee, BentoGrid).
+- `/login` Email or username + password login, Passkey sign-in, and TOTP 2FA verification challenge. Redirects `admin` to `/admin` and `user` to `/dashboard`.
+- `/register` Registration form gated by `InstanceSetting.publicRegistrationEnabled`.
+- `/docs` Public OpenAPI 3.1 interactive Try-It Playground and 9-language SDK templates.
+- `/u/[uid]` Public profile card (avatar, name, `@username`, immutable 9-digit `uid`, join date, QR code, copy link). Never exposes email or secrets.
+- `/dashboard` User overview (full-width sidebar shell, KPI cards, 7-day Recharts chart, recent events).
+- `/apps` Applications list with `CreateAppButton`.
+- `/apps/new` 2-step Create Application Wizard (Core Settings + 6 optional per-app toggles).
+- `/apps/[appId]/*` App overview, `licenses`, `subscriptions`, `users`, `sessions`, `security`, `variables`, `flags`, `files`, `webhooks`, `logs`, `sdk`, `settings`.
+- `/profile` Edit name/username, Backblaze B2 avatar via `use-file-picker` + `sharp`, permanent UID QR card, change password requiring current password.
+- `/settings` TOTP 2FA, WebAuthn Passkeys, active browser sessions.
+- `/admin` Full-width Admin Overview (strictly `role === "admin"`, normal users redirected to `/dashboard`).
+- `/admin/users`, `/admin/apps`, `/admin/audit-logs`, `/admin/settings`.
 
 ## UI element names
 
-Accessible names, testids, and where they live.
-
-- `banner app-header`: brand link `NSF App`, nav link `Home`, theme toggle `button` with no accessible name. Use `page.getByRole('banner').getByRole('button')` for toggle.
-- `main` button `Click Me!`: fires `toast.add` with title `Hello there` and description `Happy to see you`.
-- Toast renders in `region Notifications` as `dialog` with `heading Hello there` plus close button. `Toaster` lives in `ThemeProvider` with `timeout={2000}`.
-- Dev only button `Open Next.js Dev Tools` is present on `next dev` pages.
-
-## Form shapes
-
-Fields, schemas, and defaults per form.
-
-- No forms on `/`. No schemas exercised in this pass.
+- `banner public-header`: brand link `KeyStack`, `API Docs`, `button Toggle theme`, `Login`/`Get Started` (or `Open Console` when signed in).
+- Login form: `input#identifier`, `input#password`, `button[type=submit]`, `Sign in with Passkey`.
+- Dashboard/Admin sidebar: `Workspace` (`Dashboard`, `Applications`), contextual app links when inside `/apps/[appId]/*`, `Admin Panel` (admin only: `Overview`, `Users`, `All Apps`, `Audit Logs`, `Instance Settings`), `Account` (`Profile`, `Security`), footer sign out button (`aria-label="Sign out"`).
+- Topbar: `Toggle sidebar`, role badge (`Admin` or `User`), `button[aria-label="Toggle theme"]`.
 
 ## Flow gotchas
 
-Ordering, timing, and state pitfalls found during click-testing.
-
-- Toast auto dismisses after 2000 ms. Click `Click Me!` then snapshot immediately or the `Notifications` region reads empty.
-- Theme toggle flips `html` class between dark and `light` and sets `style color-scheme`. Dark is default via `ThemeProvider defaultTheme="dark"`.
-- `next dev` rewrites the `nextjs-agent-rules` block at the top of `AGENTS.md`. Keep that diff with the working change or it reappears as an uncommitted change on every dev run.
-- `next@16.4.3` peers accept React `^18.2.0 || ^19.0.0`, so React 19.2.8 needed no bump for this update.
+- `playwright-cli` browser session does not persist across separate shell invocations. Run open, login, navigation, screenshots, and close inside a single shell script call.
+- Run `bunx playwright-cli open --headed <url>` and always clean up session data and `.playwright-cli/` artifacts after verification.
+- In `shadcn` v4.24.1 (`base-vega`), generated files emit `import { cn } from "cn"`; rewrite to `import { cn } from "@/lib/utils"`.
+- In `NumberTicker`, rendering `value` initially prevents `0` flicker on instant route screenshots right after login redirects.
+- Backblaze B2 bucket (`keystack`) is Private, so avatars are served via `/api/storage/avatar/[uid]` instead of `S3_PUBLIC_URL`, and direct file uploads require CORS rules allowing `s3_put`, `s3_get`, `s3_head`.
+- `next dev` rewrites the `nextjs-agent-rules` block at the top of `AGENTS.md`. Keep it committed with working changes.

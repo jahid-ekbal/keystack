@@ -3,9 +3,18 @@ import "./src/lib/env/clientEnv";
 import "./src/lib/env/serverEnv";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "standalone",
   reactCompiler: true,
   typedRoutes: true,
+  serverExternalPackages: [
+    "@node-rs/argon2",
+    "@prisma/adapter-pg",
+    "pg",
+    "sharp",
+  ],
+  images: {
+    unoptimized: true,
+  },
 };
 
 export default nextConfig;
