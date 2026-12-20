@@ -118,8 +118,10 @@ public/uploads/     # User uploads (all files ignored except .gitkeep)
 
 ## Key restrictions
 
-- **ESLint**: Locked at eslint@9.x until `eslint-plugin-react` ships v10 support. Do NOT bump.
-- **TypeScript**: Currently ^5.9. TS 7.0 (Go-native compiler) blocked until typescript-eslint API stabilizes (~Oct 2026). Do not migrate.
+- **ESLint**: `package.json` currently uses `eslint@^10.17.0` with `eslint-config-next@^16.5.3`. Keep synced with repo dependencies.
+- **TypeScript**: Currently `^5.9`. TS 7.0 blocked until typescript-eslint API stabilizes. Do not migrate.
+- **shadcn CLI v4 gotcha**: Newly generated files under `src/components/shadcnui/` may emit `import { cn } from "cn"` instead of `import { cn } from "@/lib/utils"`. Always rewrite those imports after adding components.
+- **Communication**: Ask planning and clarifying questions in Bengali when requested by the user, while keeping `AGENTS.md` rules in English.
 
 ## Form patterns
 

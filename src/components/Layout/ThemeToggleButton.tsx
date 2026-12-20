@@ -2,25 +2,23 @@
 
 import { MoonStarIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
+import { Button } from "@/components/shadcnui/button";
 
 const ThemeToggleButton = () => {
   const { theme, setTheme } = useTheme();
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-sm"
+      aria-label="Toggle theme"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="flex cursor-pointer items-center">
-      <SunIcon
-        size={24}
-        className="-rotate-90 opacity-100 transition-all duration-300 dark:rotate-0 dark:opacity-0"
-      />
-
-      <MoonStarIcon
-        size={24}
-        className="absolute -rotate-90 opacity-0 transition-all duration-300 dark:rotate-0 dark:opacity-100"
-      />
-    </button>
+      className="relative"
+    >
+      <SunIcon className="size-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+      <MoonStarIcon className="absolute size-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+    </Button>
   );
 };
 

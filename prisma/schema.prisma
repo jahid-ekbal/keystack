@@ -1,13 +1,582 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-    provider = "prisma-client"
-    output   = "../generated/prisma"
-    // Target runtime environment. Default: nodejs
-    // runtime  = "nodejs"
+  provider = "prisma-client"
+  output   = "../generated/prisma"
 }
 
 datasource db {
-    provider = "sqlite"
+  provider = "postgresql"
+}
+
+enum UserRole {
+  admin
+  user
+}
+
+enum DurationUnit {
+  seconds
+  minutes
+  hours
+  days
+  weeks
+  months
+  years
+  lifetime
+}
+
+enum LicenseStatus {
+  unused
+  used
+  expired
+  banned
+  paused
+}
+
+enum BlacklistType {
+  ip
+  hwid
+  username
+  country
+}
+
+enum HttpMethod {
+  GET
+  POST
+  PUT
+  PATCH
+  DELETE
+}
+
+model User {
+  id               String    @id
+  name             String
+  email            String    @unique
+  emailVerified    Boolean   @default(false)
+  image            String?
+  username         String?   @unique
+  displayUsername  String?
+  uid              String    @unique
+  role             UserRole  @default(user)
+  banned           Boolean   @default(false)
+  banReason        String?
+  banExpires       DateTime?
+  twoFactorEnabled Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  sessions     Session[]
+  accounts     Account[]
+  twoFactors   TwoFactor[]
+  passkeys     Passkey[]
+  applications Application[]
+  auditLogs    PlatformAuditLog[] @relation("AuditActor")
+
+  @@index([uid])
+  @@index([role])
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String
+  impersonatedBy String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([secret])
+  @@index([userId])
+  @@map("twoFactor")
+}
+
+model Passkey {
+  id           String    @id
+  name         String?
+  publicKey    String
+  userId       String
+  credentialID String
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  createdAt    DateTime? @default(now())
+  aaguid       String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([credentialID])
+  @@map("passkey")
+}
+
+model InstanceSetting {
+  id                        String   @id @default("default")
+  publicRegistrationEnabled Boolean  @default(true)
+  defaultLogRetentionDays   Int      @default(14)
+  updatedAt                 DateTime @updatedAt
+
+  @@map("instance_setting")
+}
+
+model PlatformAuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String?
+  targetId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([action])
+  @@map("platform_audit_log")
+}
+
+model Application {
+  id                         String   @id @default(cuid())
+  ownerId                    String
+  ownerUid                   String
+  name                       String
+  slug                       String
+  secretEncrypted            String
+  secretHash                 String
+  secretPrefix               String
+  version                    String   @default("1.0.0")
+  paused                     Boolean  @default(false)
+  pauseMessage               String?
+  autoUpdateUrl              String?
+  hwidLockEnabled            Boolean  @default(true)
+  hwidResetCooldownHours     Int      @default(24)
+  maxSeatsDefault            Int      @default(1)
+  sessionDurationMinutes     Int      @default(60)
+  logRetentionDays           Int      @default(14)
+  ed25519Enabled             Boolean  @default(false)
+  ed25519PublicKey           String?
+  ed25519PrivateKeyEncrypted String?
+  antiReplayWindowSec        Int      @default(60)
+  offlineLicEnabled          Boolean  @default(false)
+  offlineGraceHours          Int      @default(48)
+  multiDeviceEnabled         Boolean  @default(false)
+  binaryHashCheckEnabled     Boolean  @default(false)
+  featureFlagsEnabled        Boolean  @default(false)
+  outboundWebhooksEnabled    Boolean  @default(false)
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  owner            User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  subscriptions    Subscription[]
+  licenses         License[]
+  endUsers         EndUser[]
+  endUserDevices   EndUserDevice[]
+  appSessions      AppSession[]
+  blacklistEntries BlacklistEntry[]
+  ipWhitelist      IpWhitelistEntry[]
+  binaryHashes     BinaryHash[]
+  variables        AppVariable[]
+  endUserVariables EndUserVariable[]
+  featureFlags     FeatureFlag[]
+  protectedFiles   ProtectedFile[]
+  proxyWebhooks    ProxyWebhook[]
+  outboundWebhooks OutboundWebhook[]
+  nonces           ApiNonce[]
+  auditLogs        AppAuditLog[]
+
+  @@unique([ownerUid, name])
+  @@unique([ownerUid, slug])
+  @@index([ownerId])
+  @@index([ownerUid])
+  @@map("application")
+}
+
+model Subscription {
+  id          String   @id @default(cuid())
+  appId       String
+  name        String
+  level       Int      @default(1)
+  description String?
+  createdAt   DateTime @default(now())
+
+  app                  Application           @relation(fields: [appId], references: [id], onDelete: Cascade)
+  licenses             License[]
+  endUserSubscriptions EndUserSubscription[]
+
+  @@unique([appId, name])
+  @@index([appId])
+  @@map("subscription")
+}
+
+model License {
+  id              String        @id @default(cuid())
+  appId           String
+  subscriptionId  String
+  key             String
+  mask            String
+  durationValue   Int           @default(30)
+  durationUnit    DurationUnit  @default(days)
+  maxSeats        Int           @default(1)
+  status          LicenseStatus @default(unused)
+  note            String?
+  isTrial         Boolean       @default(false)
+  usedByEndUserId String?
+  usedAt          DateTime?
+  expiresAt       DateTime?
+  createdAt       DateTime      @default(now())
+
+  app           Application     @relation(fields: [appId], references: [id], onDelete: Cascade)
+  subscription  Subscription    @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  usedByEndUser EndUser?        @relation(fields: [usedByEndUserId], references: [id], onDelete: SetNull)
+  devices       EndUserDevice[]
+
+  @@unique([appId, key])
+  @@index([appId, status])
+  @@index([subscriptionId])
+  @@index([usedByEndUserId])
+  @@map("license")
+}
+
+model EndUser {
+  id           String    @id @default(cuid())
+  appId        String
+  username     String
+  passwordHash String
+  hwid         String?
+  hwidResetAt  DateTime?
+  ip           String?
+  countryCode  String?
+  banned       Boolean   @default(false)
+  banReason    String?
+  paused       Boolean   @default(false)
+  isTrialUsed  Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+
+  app           Application           @relation(fields: [appId], references: [id], onDelete: Cascade)
+  licenses      License[]
+  subscriptions EndUserSubscription[]
+  devices       EndUserDevice[]
+  sessions      AppSession[]
+  variables     EndUserVariable[]
+  auditLogs     AppAuditLog[]
+
+  @@unique([appId, username])
+  @@index([appId])
+  @@index([appId, hwid])
+  @@map("end_user")
+}
+
+model EndUserSubscription {
+  id             String    @id @default(cuid())
+  endUserId      String
+  subscriptionId String
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  endUser      EndUser      @relation(fields: [endUserId], references: [id], onDelete: Cascade)
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([endUserId, subscriptionId])
+  @@index([subscriptionId])
+  @@map("end_user_subscription")
+}
+
+model EndUserDevice {
+  id          String   @id @default(cuid())
+  appId       String
+  endUserId   String
+  licenseId   String?
+  hwid        String
+  deviceLabel String?
+  lastSeenAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  app     Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+  endUser EndUser     @relation(fields: [endUserId], references: [id], onDelete: Cascade)
+  license License?    @relation(fields: [licenseId], references: [id], onDelete: SetNull)
+
+  @@unique([endUserId, hwid])
+  @@index([appId])
+  @@index([licenseId])
+  @@map("end_user_device")
+}
+
+model AppSession {
+  id              String   @id @default(cuid())
+  appId           String
+  endUserId       String?
+  tokenHash       String   @unique
+  hwid            String?
+  ip              String?
+  version         String?
+  validated       Boolean  @default(false)
+  expiresAt       DateTime
+  lastHeartbeatAt DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  app     Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+  endUser EndUser?    @relation(fields: [endUserId], references: [id], onDelete: Cascade)
+
+  @@index([appId, expiresAt])
+  @@index([endUserId])
+  @@map("app_session")
+}
+
+model BlacklistEntry {
+  id        String        @id @default(cuid())
+  appId     String
+  type      BlacklistType
+  value     String
+  reason    String?
+  createdAt DateTime      @default(now())
+
+  app Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@unique([appId, type, value])
+  @@index([appId, type])
+  @@map("blacklist_entry")
+}
+
+model IpWhitelistEntry {
+  id        String   @id @default(cuid())
+  appId     String
+  ipCidr    String
+  note      String?
+  createdAt DateTime @default(now())
+
+  app Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@unique([appId, ipCidr])
+  @@index([appId])
+  @@map("ip_whitelist_entry")
+}
+
+model BinaryHash {
+  id        String   @id @default(cuid())
+  appId     String
+  sha256    String
+  label     String?
+  version   String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  app Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@unique([appId, sha256])
+  @@index([appId, active])
+  @@map("binary_hash")
+}
+
+model AppVariable {
+  id                String   @id @default(cuid())
+  appId             String
+  key               String
+  value             String
+  authenticatedOnly Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  app Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@unique([appId, key])
+  @@index([appId])
+  @@map("app_variable")
+}
+
+model EndUserVariable {
+  id        String   @id @default(cuid())
+  appId     String
+  endUserId String
+  key       String
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  app     Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+  endUser EndUser     @relation(fields: [endUserId], references: [id], onDelete: Cascade)
+
+  @@unique([endUserId, key])
+  @@index([appId])
+  @@map("end_user_variable")
+}
+
+model FeatureFlag {
+  id          String   @id @default(cuid())
+  appId       String
+  key         String
+  enabled     Boolean  @default(true)
+  killSwitch  Boolean  @default(false)
+  description String?
+  minVersion  String?
+  payload     Json?
+  updatedAt   DateTime @updatedAt
+
+  app Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@unique([appId, key])
+  @@index([appId])
+  @@map("feature_flag")
+}
+
+model ProtectedFile {
+  id            String   @id @default(cuid())
+  appId         String
+  name          String
+  b2Key         String   @unique
+  sizeBytes     Int
+  contentType   String
+  sha256        String?
+  minSubLevel   Int      @default(0)
+  downloadCount Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  app Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@index([appId])
+  @@map("protected_file")
+}
+
+model ProxyWebhook {
+  id                      String     @id @default(cuid())
+  appId                   String
+  name                    String
+  urlEncrypted            String
+  method                  HttpMethod @default(POST)
+  defaultHeadersEncrypted String?
+  authenticatedOnly       Boolean    @default(true)
+  createdAt               DateTime   @default(now())
+
+  app Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@unique([appId, name])
+  @@index([appId])
+  @@map("proxy_webhook")
+}
+
+model OutboundWebhook {
+  id                     String   @id @default(cuid())
+  appId                  String
+  name                   String
+  urlEncrypted           String
+  signingSecretEncrypted String
+  events                 String[]
+  active                 Boolean  @default(true)
+  maxRetries             Int      @default(3)
+  createdAt              DateTime @default(now())
+
+  app        Application       @relation(fields: [appId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@index([appId, active])
+  @@map("outbound_webhook")
+}
+
+model WebhookDelivery {
+  id                String   @id @default(cuid())
+  outboundWebhookId String
+  event             String
+  statusCode        Int?
+  attempts          Int      @default(1)
+  success           Boolean  @default(false)
+  error             String?
+  createdAt         DateTime @default(now())
+
+  outboundWebhook OutboundWebhook @relation(fields: [outboundWebhookId], references: [id], onDelete: Cascade)
+
+  @@index([outboundWebhookId, createdAt])
+  @@index([createdAt])
+  @@map("webhook_delivery")
+}
+
+model ApiNonce {
+  appId     String
+  nonce     String
+  expiresAt DateTime
+
+  app Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@id([appId, nonce])
+  @@index([expiresAt])
+  @@map("api_nonce")
+}
+
+model RateLimitBucket {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+
+  @@index([resetAt])
+  @@map("rate_limit_bucket")
+}
+
+model AppAuditLog {
+  id        String   @id @default(cuid())
+  appId     String
+  endUserId String?
+  event     String
+  ip        String?
+  hwid      String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  app     Application @relation(fields: [appId], references: [id], onDelete: Cascade)
+  endUser EndUser?    @relation(fields: [endUserId], references: [id], onDelete: SetNull)
+
+  @@index([appId, createdAt])
+  @@index([createdAt])
+  @@map("app_audit_log")
 }
