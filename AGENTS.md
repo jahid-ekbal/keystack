@@ -40,7 +40,21 @@ Engines: Node >= 24, npm >= 11.
 
 ## Agent behavior
 
-- **Ask questions** when ambiguous or before destructive actions. Ask one question at a time. An earlier answer can change what the remaining questions should be.
+- **Ask questions with `ask_question`**: When ambiguous, planning, or before destructive actions, always ask via the `ask_question` tool. Multi-select is allowed when appropriate. Always ask ONE focused question at a time, because an earlier answer can change the next question and its options. Continue asking until no loose ends are left.
+- **Persistent rules in English**: Write all project-wide instructions and conventions into `AGENTS.md` in English.
+- **No duplicate features or components**: Never duplicate features or navigation options. If a feature or page is already reachable from the sidebar, do not add redundant buttons or links to it elsewhere. Any UI component reused two or more times, such as a Create Application button, must be extracted into a shared global component inside `src/components/`.
+- **Route group separation**: Separate `src/app/` into `(public)` and `(private)` route groups, each with its own dedicated layout.
+- **Links styled as buttons**: When a link needs to look like a button, use Next.js `Link` with `buttonVariants`, for example:
+
+  ```tsx
+  <Link
+    href="#"
+    className={buttonVariants({ variant: "secondary", size: "sm" })}
+  >
+    Login
+  </Link>
+  ```
+
 - **Use your full toolkit**: Reach for `websearch`, `webfetch`, and any other available tools whenever they improve correctness. Do not answer from memory what a live tool can verify. Use `rg` (ripgrep) for file and content searches in the shell when it is installed.
 - **Decisions between options**: When a choice exists, evaluate all options first, pick the best one, then ask the user with every option listed (chosen one included and marked) before proceeding. Never silently pick one.
 - **Update this file** when you discover non-obvious gotchas, fixes, or conventions.
@@ -49,13 +63,28 @@ Engines: Node >= 24, npm >= 11.
 ## Verification
 
 - **Primary**: `bun run lint`, eslint only. This is the default check.
-- **Heavy gates**: `bun lint:check` runs `next typegen`, `tsc --noEmit`, and `eslint`. `bun run build` runs `prisma generate && next build`. Use these only when requested or when playwright-cli testing fails, since the dev server already runs typegen and typechecks during browser verification.
+- **Heavy gates**: `bun lint:check` runs `next typegen`, `tsc --noEmit`, and `eslint`. `bun run build` runs `prisma generate && next build`. Use these only when requested or when `playwright-cli` testing fails, since the dev server already runs typegen and typechecks during browser verification.
 - **Browser**: Use `playwright-cli` for UI verification, via `bunx playwright-cli` if it is not installed. Enumerate capabilities with `playwright-cli --help`.
 - **Headed mode**: Always run visible with `--headed`, e.g. `playwright-cli open --headed ...`.
+- **Seeded credentials**: Use the login credentials from `seed.ts` when verifying authenticated flows with `playwright-cli`.
 - **Look at the page**: The agent has vision. Use `playwright-cli screenshot` and actually inspect layout, badges, dialogs, and styling. Do not rely on accessibility snapshots alone.
 - **Click-testing**: Prefer CLI-driven click-testing against the running dev server.
 - **Artifacts**: Snapshots, console logs, and screenshots land in `.playwright-cli/`, which is gitignored.
+- **Test cleanup**: Always remove all test data created during tests once testing completes. Also remove `playwright-cli` test data, such as session data and temporary artifacts, once testing completes.
 - **Cheat-sheet**: Maintain `playwright-cli.md` at the repo root, a running record of UI element names, routes, form shapes, and flow gotchas discovered while testing. Consult it before scanning snapshots, and append new learnings as they are discovered.
+- **`playwright-cli` command reference** (from `bunx playwright-cli --help`):
+  - **Session syntax**: `playwright-cli <command> [args] [options]` or `playwright-cli -s=<session> <command> [args] [options]`. Global flags: `--help [command]`, `--json`, `--raw`, `--version`.
+  - **Core**: `open [url]`, `attach [name]`, `close`, `detach`, `goto <url>`, `type <text>`, `click <target> [button]`, `dblclick <target> [button]`, `fill <target> <text>`, `drag <startTarget> <endTarget>`, `drop <target>`, `hover <target>`, `select <target> <val>`, `upload <files...>`, `check <target>`, `uncheck <target>`, `snapshot [target]`, `find [text]`, `eval <func> [target]`, `dialog-accept [prompt]`, `dialog-dismiss`, `resize <w> <h>`, `delete-data`.
+  - **Navigation**: `go-back`, `go-forward`, `reload`.
+  - **Keyboard & Mouse**: `press <key>`, `keydown <key>`, `keyup <key>`, `mousemove <x> <y>`, `mousedown [button]`, `mouseup [button]`, `mousewheel <dx> <dy>`.
+  - **Save as**: `screenshot [target]`, `pdf`.
+  - **Tabs**: `tab-list`, `tab-new [url]`, `tab-close [index]`, `tab-select <index>`.
+  - **Storage**: `state-load <filename>`, `state-save [filename]`, `cookie-list`, `cookie-get`, `cookie-set`, `cookie-delete`, `cookie-clear`, `localstorage-list`, `localstorage-get`, `localstorage-set`, `localstorage-delete`, `localstorage-clear`, `sessionstorage-list`, `sessionstorage-get`, `sessionstorage-set`, `sessionstorage-delete`, `sessionstorage-clear`.
+  - **Emulation**: `set-color-scheme`, `set-reduced-motion`, `set-forced-colors`, `set-contrast`, `set-media`, and matching `clear-*` commands.
+  - **Network**: `requests`, `request <index>`, `request-headers <index>`, `request-body <index>`, `response-headers <index>`, `response-body <index>`, `route <pattern>`, `route-list`, `unroute [pattern]`, `network-state-set <state>`.
+  - **DevTools**: `console [min-level]`, `run-code [code]`, `recording-start`, `recording-stop`, `tracing-start`, `tracing-stop`, `video-start [filename]`, `video-stop`, `video-chapter <title>`, `video-show-actions`, `video-hide-actions`, `show`, `pause-at <location>`, `resume`, `step-over`, `generate-locator <target>`, `highlight [target]`.
+  - **WebMCP**: `webmcp-list`, `webmcp-call <name>`.
+  - **Install & Browser sessions**: `install`, `install-browser [browser]`, `list`, `close-all`, `kill-all`.
 
 ## Project structure
 
