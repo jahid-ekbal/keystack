@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 260" fill="none">
+  <style>
+    @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulseDot { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+    @keyframes scanSweep { 0% { transform: translateX(-220px); opacity: 0; } 50% { opacity: 0.35; } 100% { transform: translateX(1140px); opacity: 0; } }
+    .orbit { transform-origin: 900px 130px; animation: orbitSpin 28s linear infinite; }
+    .pulseA { animation: pulseDot 2.8s ease-in-out infinite; }
+    .pulseB { animation: pulseDot 2.8s ease-in-out 0.9s infinite; }
+    .pulseC { animation: pulseDot 2.8s ease-in-out 1.8s infinite; }
+    .sweep { animation: scanSweep 5.5s ease-in-out infinite; }
+  </style>
+  <defs>
+    <linearGradient id="bgLight" x1="0" y1="0" x2="1120" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F8F3" />
+      <stop offset="55%" stop-color="#EFF3E5" />
+      <stop offset="100%" stop-color="#E5ECD4" />
+    </linearGradient>
+    <radialGradient id="glowOlive" cx="0.8" cy="0.5" r="0.45">
+      <stop offset="0%" stop-color="#586F0A" stop-opacity="0.16" />
+      <stop offset="60%" stop-color="#C47506" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#F7F8F3" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="gridLight" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M 44 0 L 0 0 0 44" stroke="#586F0A" stroke-opacity="0.08" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1120" height="260" rx="22" fill="url(#bgLight)" stroke="#586F0A" stroke-opacity="0.22" stroke-width="1.5" />
+  <rect width="1120" height="260" rx="22" fill="url(#gridLight)" />
+  <rect width="1120" height="260" rx="22" fill="url(#glowOlive)" />
+  <rect class="sweep" y="0" width="160" height="260" fill="#586F0A" fill-opacity="0.05" />
+
+  <g transform="translate(56, 56)">
+    <rect x="0" y="0" width="60" height="60" rx="16" fill="#FFFFFF" stroke="#586F0A" stroke-opacity="0.42" stroke-width="1.5" />
+    <path d="M30 12L46 21V39L30 48L14 39V21L30 12Z" fill="#F7F8F3" stroke="#586F0A" stroke-width="2" stroke-linejoin="round" />
+    <path d="M30 22C27.2 22 25 24.2 25 27C25 29.1 26.3 30.9 28.1 31.7V39L30 40.8L31.9 39V36.4H34V34.2H31.9V31.7C33.7 30.9 35 29.1 35 27C35 24.2 32.8 22 30 22Z" fill="#586F0A" />
+    <text x="76" y="42" fill="#111509" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.8">Key<tspan fill="#586F0A">Stack</tspan></text>
+    <rect x="302" y="16" width="112" height="26" rx="13" fill="#586F0A" fill-opacity="0.12" stroke="#586F0A" stroke-opacity="0.35" />
+    <text x="358" y="33" text-anchor="middle" fill="#586F0A" font-family="ui-monospace, monospace" font-size="11" font-weight="700">v2.0 // MIT</text>
+  </g>
+
+  <text x="56" y="152" fill="#1D2411" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="19" font-weight="600">One stack to license, auth, and protect your software.</text>
+  <text x="56" y="180" fill="#5C6648" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.5">Self-hosted software licensing built with Next.js 16, PostgreSQL, Better Auth, Argon2id, Ed25519, and Backblaze B2.</text>
+
+  <g transform="translate(56, 204)" font-family="ui-monospace, monospace" font-size="11" font-weight="600">
+    <rect x="0" y="0" width="118" height="26" rx="13" fill="#FFFFFF" stroke="#586F0A" stroke-opacity="0.28" />
+    <text x="59" y="17" text-anchor="middle" fill="#475A08">/api/1.3 REST</text>
+    <rect x="128" y="0" width="128" height="26" rx="13" fill="#FFFFFF" stroke="#C47506" stroke-opacity="0.35" />
+    <text x="192" y="17" text-anchor="middle" fill="#A66104">Ed25519 + .lic</text>
+    <rect x="266" y="0" width="124" height="26" rx="13" fill="#FFFFFF" stroke="#15803D" stroke-opacity="0.32" />
+    <text x="328" y="17" text-anchor="middle" fill="#15803D">HWID + Seats</text>
+    <rect x="400" y="0" width="122" height="26" rx="13" fill="#FFFFFF" stroke="#586F0A" stroke-opacity="0.28" />
+    <text x="461" y="17" text-anchor="middle" fill="#475A08">Zero SaaS Fee</text>
+  </g>
+
+  <g>
+    <circle cx="900" cy="130" r="88" stroke="#586F0A" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="4 6" />
+    <ellipse cx="900" cy="130" rx="132" ry="38" transform="rotate(-18 900 130)" stroke="#C47506" stroke-opacity="0.45" stroke-width="1.5" />
+    <circle class="orbit" cx="900" cy="130" r="68" stroke="#586F0A" stroke-opacity="0.48" stroke-width="1.5" stroke-dasharray="24 12" />
+    <circle cx="900" cy="130" r="46" fill="#FFFFFF" stroke="#586F0A" stroke-opacity="0.35" />
+    <circle class="pulseA" cx="856" cy="96" r="4" fill="#C47506" />
+    <circle class="pulseB" cx="950" cy="110" r="4.5" fill="#586F0A" />
+    <circle class="pulseC" cx="916" cy="176" r="4" fill="#15803D" />
+    <circle class="pulseA" cx="814" cy="148" r="3.5" fill="#586F0A" />
+    <text x="900" y="135" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="12" font-weight="700">13 POST</text>
+  </g>
+</svg>

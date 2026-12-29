@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" fill="none">
+  <style>
+    @keyframes step1Glow { 0%, 24% { stroke: #586F0A; stroke-opacity: 1; } 25%, 100% { stroke: #D2DAC2; stroke-opacity: 0.9; } }
+    @keyframes step2Glow { 0%, 24% { stroke: #D2DAC2; stroke-opacity: 0.9; } 25%, 49% { stroke: #C47506; stroke-opacity: 1; } 50%, 100% { stroke: #D2DAC2; stroke-opacity: 0.9; } }
+    @keyframes step3Glow { 0%, 49% { stroke: #D2DAC2; stroke-opacity: 0.9; } 50%, 74% { stroke: #15803D; stroke-opacity: 1; } 75%, 100% { stroke: #D2DAC2; stroke-opacity: 0.9; } }
+    @keyframes step4Glow { 0%, 74% { stroke: #D2DAC2; stroke-opacity: 0.9; } 75%, 99% { stroke: #586F0A; stroke-opacity: 1; } 100% { stroke: #D2DAC2; stroke-opacity: 0.9; } }
+    @keyframes wireDash { to { stroke-dashoffset: -32; } }
+    @keyframes dotTravel {
+      0% { transform: translate(115px, 162px); opacity: 0; }
+      8% { opacity: 1; }
+      25% { transform: translate(232px, 162px); }
+      50% { transform: translate(480px, 162px); }
+      75% { transform: translate(735px, 162px); }
+      94% { transform: translate(885px, 162px); opacity: 1; }
+      100% { transform: translate(925px, 162px); opacity: 0; }
+    }
+    .c1 { animation: step1Glow 6s infinite; }
+    .c2 { animation: step2Glow 6s infinite; }
+    .c3 { animation: step3Glow 6s infinite; }
+    .c4 { animation: step4Glow 6s infinite; }
+    .wire { stroke-dasharray: 8 8; animation: wireDash 1.2s linear infinite; }
+    .packet { animation: dotTravel 6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  </style>
+  <rect width="1000" height="320" rx="20" fill="#F7F8F3" stroke="#586F0A" stroke-opacity="0.22" stroke-width="1.5" />
+  <text x="32" y="38" fill="#475A08" font-family="ui-monospace, monospace" font-size="12" font-weight="700" letter-spacing="1.6">PIPELINE 01 / VERSIONED /API/1.3 SECURITY HANDSHAKE SEQUENCE</text>
+  <text x="968" y="38" text-anchor="end" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">STEP 1 TO STEP 4</text>
+
+  <line x1="226" y1="162" x2="270" y2="162" stroke="#586F0A" stroke-width="2" class="wire" />
+  <line x1="472" y1="162" x2="516" y2="162" stroke="#C47506" stroke-width="2" class="wire" />
+  <line x1="718" y1="162" x2="762" y2="162" stroke="#15803D" stroke-width="2" class="wire" />
+
+  <g class="c1">
+    <rect x="24" y="72" width="202" height="196" rx="14" fill="#FFFFFF" stroke-width="2" />
+    <rect x="38" y="88" width="58" height="20" rx="10" fill="#586F0A" fill-opacity="0.14" />
+    <text x="67" y="102" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="10" font-weight="700">STEP 01</text>
+    <text x="38" y="132" fill="#111509" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Client SDK Request</text>
+    <text x="38" y="156" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">POST /api/1.3/*</text>
+    <text x="38" y="176" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">X-Timestamp window</text>
+    <text x="38" y="196" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">X-Nonce anti-replay</text>
+    <text x="38" y="216" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">X-Signature Ed25519</text>
+    <rect x="38" y="232" width="174" height="22" rx="6" fill="#EEF2E5" />
+    <text x="125" y="247" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="10">C++ / Rust / Python / TS</text>
+  </g>
+
+  <g class="c2">
+    <rect x="270" y="72" width="202" height="196" rx="14" fill="#FFFFFF" stroke-width="2" />
+    <rect x="284" y="88" width="58" height="20" rx="10" fill="#C47506" fill-opacity="0.14" />
+    <text x="313" y="102" text-anchor="middle" fill="#A66104" font-family="ui-monospace, monospace" font-size="10" font-weight="700">STEP 02</text>
+    <text x="284" y="132" fill="#111509" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Rate &amp; Secret Guard</text>
+    <text x="284" y="156" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">IP Limit: 120 / 60s</text>
+    <text x="284" y="176" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">LRU App Cache: 30s TTL</text>
+    <text x="284" y="196" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">SHA-256 Secret Compare</text>
+    <text x="284" y="216" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Constant-Time Check</text>
+    <rect x="284" y="232" width="174" height="22" rx="6" fill="#EEF2E5" />
+    <text x="371" y="247" text-anchor="middle" fill="#A66104" font-family="ui-monospace, monospace" font-size="10">Zero Redis Needed</text>
+  </g>
+
+  <g class="c3">
+    <rect x="516" y="72" width="202" height="196" rx="14" fill="#FFFFFF" stroke-width="2" />
+    <rect x="530" y="88" width="58" height="20" rx="10" fill="#15803D" fill-opacity="0.14" />
+    <text x="559" y="102" text-anchor="middle" fill="#15803D" font-family="ui-monospace, monospace" font-size="10" font-weight="700">STEP 03</text>
+    <text x="530" y="132" fill="#111509" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Policy &amp; Binary Gate</text>
+    <text x="530" y="156" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">DB Nonce Deduplication</text>
+    <text x="530" y="176" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">IP Whitelist / Blacklist</text>
+    <text x="530" y="196" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Min Version Check</text>
+    <text x="530" y="216" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">SHA-256 Binary Match</text>
+    <rect x="530" y="232" width="174" height="22" rx="6" fill="#EEF2E5" />
+    <text x="617" y="247" text-anchor="middle" fill="#15803D" font-family="ui-monospace, monospace" font-size="10">Anti-Tamper Shield</text>
+  </g>
+
+  <g class="c4">
+    <rect x="762" y="72" width="214" height="196" rx="14" fill="#FFFFFF" stroke-width="2" />
+    <rect x="776" y="88" width="58" height="20" rx="10" fill="#586F0A" fill-opacity="0.14" />
+    <text x="805" y="102" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="10" font-weight="700">STEP 04</text>
+    <text x="776" y="132" fill="#111509" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Signed Response</text>
+    <text x="776" y="156" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Issue Session Token</text>
+    <text x="776" y="176" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Sign Payload (Ed25519)</text>
+    <text x="776" y="196" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Record AppAuditLog</text>
+    <text x="776" y="216" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Fire HMAC Webhooks</text>
+    <rect x="776" y="232" width="186" height="22" rx="6" fill="#EEF2E5" />
+    <text x="869" y="247" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="10">200 OK Signed Envelope</text>
+  </g>
+
+  <circle class="packet" cx="0" cy="0" r="6" fill="#586F0A" />
+</svg>

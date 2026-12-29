@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" fill="none">
+  <style>
+    @keyframes lStep1 { 0%, 24% { stroke: #D4EF65; } 25%, 100% { stroke: #334022; } }
+    @keyframes lStep2 { 0%, 24% { stroke: #334022; } 25%, 49% { stroke: #F5B83D; } 50%, 100% { stroke: #334022; } }
+    @keyframes lStep3 { 0%, 49% { stroke: #334022; } 50%, 74% { stroke: #3DDC84; } 75%, 100% { stroke: #334022; } }
+    @keyframes lStep4 { 0%, 74% { stroke: #334022; } 75%, 99% { stroke: #D4EF65; } 100% { stroke: #334022; } }
+    @keyframes lDash { to { stroke-dashoffset: -32; } }
+    @keyframes lPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    .c1 { animation: lStep1 6.4s infinite; }
+    .c2 { animation: lStep2 6.4s infinite; }
+    .c3 { animation: lStep3 6.4s infinite; }
+    .c4 { animation: lStep4 6.4s infinite; }
+    .wire { stroke-dasharray: 7 7; animation: lDash 1s linear infinite; }
+    .pulse { animation: lPulse 1.8s ease-in-out infinite; }
+  </style>
+  <rect width="1000" height="320" rx="20" fill="#070806" stroke="#3DDC84" stroke-opacity="0.22" stroke-width="1.5" />
+  <text x="32" y="38" fill="#3DDC84" font-family="ui-monospace, monospace" font-size="12" font-weight="700" letter-spacing="1.6">PIPELINE 03 / LICENSE LIFECYCLE, FLOATING HWID SEATS &amp; OFFLINE .LIC ENGINE</text>
+  <circle class="pulse" cx="962" cy="34" r="5" fill="#3DDC84" />
+
+  <line x1="226" y1="162" x2="270" y2="162" stroke="#D4EF65" stroke-width="2" class="wire" />
+  <line x1="472" y1="162" x2="516" y2="162" stroke="#F5B83D" stroke-width="2" class="wire" />
+  <line x1="718" y1="162" x2="762" y2="162" stroke="#3DDC84" stroke-width="2" class="wire" />
+
+  <g class="c1">
+    <rect x="24" y="72" width="202" height="206" rx="14" fill="#0F120C" stroke-width="2" />
+    <rect x="38" y="88" width="58" height="20" rx="10" fill="#D4EF65" fill-opacity="0.16" />
+    <text x="67" y="102" text-anchor="middle" fill="#D4EF65" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PHASE 01</text>
+    <text x="38" y="132" fill="#F4F7EE" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Batch Minting</text>
+    <text x="38" y="156" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">Mask: KSTK-****-****</text>
+    <text x="38" y="176" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">Duration: sec to lifetime</text>
+    <text x="38" y="196" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">Status: Unused Key Pool</text>
+    <text x="38" y="216" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">Max Batch: 500 Keys</text>
+    <rect x="38" y="236" width="174" height="22" rx="6" fill="#171C12" />
+    <text x="125" y="251" text-anchor="middle" fill="#D4EF65" font-family="ui-monospace, monospace" font-size="10">CSV / TXT Export Ready</text>
+  </g>
+
+  <g class="c2">
+    <rect x="270" y="72" width="202" height="206" rx="14" fill="#0F120C" stroke-width="2" />
+    <rect x="284" y="88" width="58" height="20" rx="10" fill="#F5B83D" fill-opacity="0.18" />
+    <text x="313" y="102" text-anchor="middle" fill="#F5B83D" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PHASE 02</text>
+    <text x="284" y="132" fill="#F4F7EE" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Key Redemption</text>
+    <text x="284" y="156" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">/register or /license</text>
+    <text x="284" y="176" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">Assign Subscription Tier</text>
+    <text x="284" y="196" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">Compute Expiry (date-fns)</text>
+    <text x="284" y="216" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">/upgrade Extends Expiry</text>
+    <rect x="284" y="236" width="174" height="22" rx="6" fill="#171C12" />
+    <text x="371" y="251" text-anchor="middle" fill="#F5B83D" font-family="ui-monospace, monospace" font-size="10">Status: Active Bound Key</text>
+  </g>
+
+  <g class="c3">
+    <rect x="516" y="72" width="202" height="206" rx="14" fill="#0F120C" stroke-width="2" />
+    <rect x="530" y="88" width="58" height="20" rx="10" fill="#3DDC84" fill-opacity="0.16" />
+    <text x="559" y="102" text-anchor="middle" fill="#3DDC84" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PHASE 03</text>
+    <text x="530" y="132" fill="#F4F7EE" font-family="system-ui, sans-serif" font-size="15" font-weight="700">HWID &amp; N-Seats</text>
+    <text x="530" y="156" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">Single-HWID Machine Lock</text>
+    <text x="530" y="176" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">Floating Seats (N Devices)</text>
+    <text x="530" y="196" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">Cooldown HWID Reset Gate</text>
+    <text x="530" y="216" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">Free Trial Anti-Abuse</text>
+    <rect x="530" y="236" width="174" height="22" rx="6" fill="#171C12" />
+    <text x="617" y="251" text-anchor="middle" fill="#3DDC84" font-family="ui-monospace, monospace" font-size="10">Hardware Bound Seats</text>
+  </g>
+
+  <g class="c4">
+    <rect x="762" y="72" width="214" height="206" rx="14" fill="#0F120C" stroke-width="2" />
+    <rect x="776" y="88" width="58" height="20" rx="10" fill="#D4EF65" fill-opacity="0.16" />
+    <text x="805" y="102" text-anchor="middle" fill="#D4EF65" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PHASE 04</text>
+    <text x="776" y="132" fill="#F4F7EE" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Heartbeat &amp; Offline</text>
+    <text x="776" y="156" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">/check Live Kill-Switch</text>
+    <text x="776" y="176" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">/flags Remote Rollout</text>
+    <text x="776" y="196" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">/offline-license Bundle</text>
+    <text x="776" y="216" fill="#96A183" font-family="ui-monospace, monospace" font-size="11">keystack-lic-v1 + Grace</text>
+    <rect x="776" y="236" width="186" height="22" rx="6" fill="#171C12" />
+    <text x="869" y="251" text-anchor="middle" fill="#D4EF65" font-family="ui-monospace, monospace" font-size="10">Air-Gapped Verified</text>
+  </g>
+</svg>
