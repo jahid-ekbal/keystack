@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 56" fill="none">
+  <defs>
+    <linearGradient id="ks-wm-gold" x1="6" y1="6" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4EF65" />
+      <stop offset="100%" stop-color="#F5B83D" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(2, 2)">
+    <path d="M26 3L46 14.5V37.5L26 49L6 37.5V14.5L26 3Z" fill="#0C0F0A" stroke="url(#ks-wm-gold)" stroke-width="2.2" />
+    <path d="M26 9L40.5 17.4V34.6L26 43L11.5 34.6V17.4L26 9Z" stroke="#D4EF65" stroke-opacity="0.22" stroke-width="1" />
+    <path d="M26 15C22.2 15 19.2 18 19.2 21.8C19.2 24.5 20.8 26.8 23.1 27.9V37.5L26 40L28.9 37.5V34.3H31.8V31.5H28.9V27.9C31.2 26.8 32.8 24.5 32.8 21.8C32.8 18 29.8 15 26 15ZM26 18.8C27.7 18.8 29 20.1 29 21.8C29 23.5 27.7 24.8 26 24.8C24.3 24.8 23 23.5 23 21.8C23 20.1 24.3 18.8 26 18.8Z" fill="#D4EF65" />
+  </g>
+  <text x="64" y="34" fill="#F6F8F2" font-family="'Urbanist', sans-serif" font-size="22" font-weight="700" letter-spacing="1.2">
+    KEY<tspan fill="#D4EF65">STACK</tspan>
+  </text>
+  <text x="65" y="47" fill="#9AA38D" font-family="'IBM Plex Mono', monospace" font-size="8.5" letter-spacing="2.2">
+    AXON // LICENSING OS
+  </text>
+</svg>

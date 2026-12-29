@@ -22,8 +22,8 @@ export const BorderBeam = ({
   size = 80,
   delay = 0,
   duration = 6,
-  colorFrom = "#6366f1",
-  colorTo = "#a855f7",
+  colorFrom = "#D4EF65",
+  colorTo = "#F5B83D",
   transition,
   style,
   reverse = false,
@@ -48,7 +48,7 @@ export const BorderBeam = ({
         style={
           {
             width: size,
-            offsetPath: "rect(0 auto auto 0 round 16px)",
+            offsetPath: "rect(0 auto auto 0 round 18px)",
             "--color-from": colorFrom,
             "--color-to": colorTo,
             ...style,

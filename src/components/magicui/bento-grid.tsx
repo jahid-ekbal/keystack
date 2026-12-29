@@ -17,13 +17,14 @@ interface BentoCardProps extends ComponentPropsWithoutRef<"div"> {
   description: string;
   href?: string;
   cta?: string;
+  tone?: "lime" | "amber";
 }
 
 export const BentoGrid = ({ children, className, ...props }: BentoGridProps) => {
   return (
     <div
       className={cn(
-        "grid w-full auto-rows-[15.5rem] grid-cols-1 gap-4 md:grid-cols-3",
+        "grid w-full auto-rows-[16rem] grid-cols-1 gap-4 md:grid-cols-3",
         className,
       )}
       {...props}
@@ -41,12 +42,15 @@ export const BentoCard = ({
   description,
   href,
   cta,
+  tone = "lime",
   ...props
 }: BentoCardProps) => {
   return (
     <div
+      data-cursor="lock"
       className={cn(
-        "group relative col-span-1 flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-colors hover:border-primary/40",
+        "group border-border bg-card/90 hover:border-primary/45 relative col-span-1 flex h-full flex-col justify-between overflow-hidden rounded-2xl border shadow-xs transition-all duration-300",
+        tone === "amber" ? "vireo-glow-amber" : "vireo-glow-card",
         className,
       )}
       {...props}
@@ -55,11 +59,13 @@ export const BentoCard = ({
         {background}
       </div>
       <div className="relative z-10 flex h-full flex-col justify-end gap-2 p-6">
-        <div className="flex flex-col gap-1.5 transition-transform duration-300 group-hover:-translate-y-1">
-          <div className="bg-primary/10 text-primary mb-1 flex size-10 items-center justify-center rounded-lg border border-primary/20">
+        <div className="flex flex-col gap-1.5 transition-transform duration-300 ease-out group-hover:-translate-y-1">
+          <div className="border-primary/25 bg-primary/12 text-primary mb-1 flex size-10 items-center justify-center rounded-xl border shadow-[0_0_20px_var(--vireo-glow)]">
             <Icon className="size-5" />
           </div>
-          <h3 className="text-foreground text-lg font-semibold">{name}</h3>
+          <h3 className="font-heading text-foreground text-lg font-semibold tracking-tight">
+            {name}
+          </h3>
           <p className="text-muted-foreground max-w-lg text-sm leading-relaxed">
             {description}
           </p>
@@ -70,7 +76,7 @@ export const BentoCard = ({
               href={href as never}
               className={cn(
                 buttonVariants({ variant: "link", size: "sm" }),
-                "h-auto p-0 text-sm",
+                "h-auto p-0 text-sm font-semibold",
               )}
             >
               {cta}

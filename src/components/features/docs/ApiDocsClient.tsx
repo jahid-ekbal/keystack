@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Play, ExternalLink } from "lucide-react";
+import { Play, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/shadcnui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shadcnui/card";
@@ -168,12 +168,14 @@ export const ApiDocsClient = ({ baseUrl, prefill }: ApiDocsClientProps) => {
               </CardTitle>
               <CardDescription>{ENDPOINTS[selectedIdx].summary}</CardDescription>
             </div>
-            <Button type="button" size="sm" onClick={handleSend} disabled={sending}>
-              {sending ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Play className="size-4" />
-              )}
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleSend}
+              loading={sending}
+              loadingText="Sending"
+            >
+              <Play className="size-4" />
               <span>Send Request</span>
             </Button>
           </CardHeader>

@@ -6,6 +6,7 @@ import { getServerSession } from "@/lib/auth/guards";
 import { ensureBootstrapSeed } from "@/lib/auth/seed-bootstrap";
 import prisma from "@/lib/dbClient/prisma";
 import { RegisterForm } from "@/components/features/auth/RegisterForm";
+import { ThemedVaultBackdrop } from "@/components/shared/ThemedVaultBackdrop";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -28,12 +29,13 @@ const RegisterPage = async () => {
 
   if (!allowed) {
     return (
-      <div className="flex min-h-[calc(100dvh-9rem)] items-center justify-center px-6 py-12">
-        <div className="border-border bg-card w-full max-w-md space-y-4 rounded-xl border p-8 text-center">
+      <div className="relative flex min-h-[calc(100dvh-9rem)] items-center justify-center overflow-hidden px-6 py-12">
+        <ThemedVaultBackdrop />
+        <div className="vireo-glow-card border-border bg-card/90 relative z-10 w-full max-w-md space-y-4 rounded-2xl border p-8 text-center backdrop-blur-xl">
           <div className="bg-muted text-muted-foreground mx-auto flex size-12 items-center justify-center rounded-xl">
             <Lock className="size-6" />
           </div>
-          <h1 className="text-xl font-semibold">Registration Disabled</h1>
+          <h1 className="font-heading text-xl font-semibold">Registration Disabled</h1>
           <p className="text-muted-foreground text-sm">
             Public registration is turned off on this KeyStack instance. Ask an
             administrator to create an account for you.
@@ -50,8 +52,11 @@ const RegisterPage = async () => {
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-9rem)] items-center justify-center px-6 py-12">
-      <RegisterForm />
+    <div className="relative flex min-h-[calc(100dvh-9rem)] items-center justify-center overflow-hidden px-6 py-12">
+      <ThemedVaultBackdrop />
+      <div className="relative z-10 flex w-full justify-center">
+        <RegisterForm />
+      </div>
     </div>
   );
 };

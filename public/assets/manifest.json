@@ -1,0 +1,72 @@
+{
+  "name": "KeyStack Vireo-Axon Asset Pack",
+  "version": "2.3.0",
+  "theme": "Vireo Lime-Gold & Axon 3D (Dual Dark + Light SVG Pack)",
+  "basePath": "/assets",
+  "categories": {
+    "brand": [
+      "/assets/brand/logo-mark.svg",
+      "/assets/brand/logo-mark-light.svg",
+      "/assets/brand/logo-wordmark.svg",
+      "/assets/brand/badge-shield-3d.svg",
+      "/assets/brand/badge-shield-3d-dark.svg",
+      "/assets/brand/badge-shield-3d-light.svg"
+    ],
+    "theme": [
+      "/assets/theme/toggle-bg-light.svg",
+      "/assets/theme/toggle-bg-dark.svg",
+      "/assets/theme/toggle-sun.svg",
+      "/assets/theme/toggle-moon.svg"
+    ],
+    "favicon": [
+      "/assets/favicon/favicon.ico",
+      "/assets/favicon/favicon.svg",
+      "/assets/favicon/favicon-16x16.png",
+      "/assets/favicon/favicon-32x32.png",
+      "/assets/favicon/apple-touch-icon.png",
+      "/assets/favicon/icon-192.png",
+      "/assets/favicon/icon-512.png",
+      "/assets/favicon/site.webmanifest"
+    ],
+    "cursors": [
+      "/assets/cursors/cursor-dark-default.svg",
+      "/assets/cursors/cursor-dark-default.cur",
+      "/assets/cursors/cursor-dark-pointer.svg",
+      "/assets/cursors/cursor-dark-pointer.cur",
+      "/assets/cursors/cursor-dark-crosshair.svg",
+      "/assets/cursors/cursor-dark-crosshair.cur",
+      "/assets/cursors/cursor-light-default.svg",
+      "/assets/cursors/cursor-light-default.cur",
+      "/assets/cursors/cursor-light-pointer.svg",
+      "/assets/cursors/cursor-light-pointer.cur"
+    ],
+    "hud": [
+      "/assets/hud/loader-reticle.svg",
+      "/assets/hud/loader-reticle-dark.svg",
+      "/assets/hud/loader-reticle-light.svg",
+      "/assets/hud/hud-corner-brackets.svg",
+      "/assets/hud/hud-corner-brackets-light.svg",
+      "/assets/hud/scan-ring.svg",
+      "/assets/hud/scan-ring-light.svg",
+      "/assets/hud/button-micro-grid.svg",
+      "/assets/hud/button-tactical-spinner.svg",
+      "/assets/hud/button-tactical-spinner-light.svg"
+    ],
+    "images": [
+      "/assets/images/hero-globe-poster-dark.svg",
+      "/assets/images/hero-globe-poster-light.svg",
+      "/assets/images/auth-vault-backdrop-dark.svg",
+      "/assets/images/auth-vault-backdrop-light.svg",
+      "/assets/images/og-image.png"
+    ],
+    "shaders": [
+      "/assets/shaders/bootLoaderRing.vert.glsl",
+      "/assets/shaders/bootLoaderRing.frag.glsl",
+      "/assets/shaders/solarGlobe.vert.glsl",
+      "/assets/shaders/solarGlobe.frag.glsl"
+    ],
+    "tokens": [
+      "/assets/design-tokens.json"
+    ]
+  }
+}

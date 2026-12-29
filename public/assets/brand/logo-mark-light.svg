@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ks-vireo-rim-light" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#586F0A" />
+      <stop offset="55%" stop-color="#6F8C11" />
+      <stop offset="100%" stop-color="#C47506" />
+    </linearGradient>
+    <linearGradient id="ks-vireo-bg-light" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#EEF2E3" />
+    </linearGradient>
+    <linearGradient id="ks-vireo-key-light" x1="22" y1="18" x2="42" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A5F07" />
+      <stop offset="100%" stop-color="#67820E" />
+    </linearGradient>
+  </defs>
+  <path d="M32 4L56 17.8V46.2L32 60L8 46.2V17.8L32 4Z" fill="url(#ks-vireo-bg-light)" stroke="url(#ks-vireo-rim-light)" stroke-width="2.6" stroke-linejoin="round" />
+  <path d="M32 10L50 20.4V43.6L32 54L14 43.6V20.4L32 10Z" stroke="#586F0A" stroke-opacity="0.22" stroke-width="1" />
+  <path d="M26 7.5L32 4L38 7.5" stroke="#586F0A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 56.5L32 60L38 56.5" stroke="#C47506" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 17.5C27.3 17.5 23.5 21.3 23.5 26C23.5 29.4 25.5 32.3 28.4 33.7V45.5L32 48.5L35.6 45.5V41.5H39V38H35.6V33.7C38.5 32.3 40.5 29.4 40.5 26C40.5 21.3 36.7 17.5 32 17.5ZM32 22.2C34.1 22.2 35.8 23.9 35.8 26C35.8 28.1 34.1 29.8 32 29.8C29.9 29.8 28.2 28.1 28.2 26C28.2 23.9 29.9 22.2 32 22.2Z" fill="url(#ks-vireo-key-light)" />
+</svg>

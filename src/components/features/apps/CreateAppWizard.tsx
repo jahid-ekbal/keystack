@@ -12,7 +12,6 @@ import {
   Flag,
   KeyRound,
   Laptop,
-  Loader2,
   Lock,
   ShieldCheck,
   Webhook,
@@ -507,10 +506,11 @@ export const CreateAppWizard = ({ baseUrl }: { baseUrl: string }) => {
                 <ArrowLeft className="size-4" />
                 <span>Back</span>
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && (
-                  <Loader2 className="size-4 animate-spin" />
-                )}
+              <Button
+                type="submit"
+                loading={form.formState.isSubmitting}
+                loadingText="Provisioning"
+              >
                 <span>Create Application</span>
               </Button>
             </div>

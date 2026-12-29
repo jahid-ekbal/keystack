@@ -23,18 +23,18 @@ export const QrProfileCard = ({
   return (
     <div
       className={cn(
-        "border-border bg-card flex flex-col items-center gap-4 rounded-xl border p-5 text-center",
+        "vireo-glow-card border-border bg-card/90 flex flex-col items-center gap-4 rounded-2xl border p-5 text-center",
         className,
       )}
     >
-      <div className="rounded-xl bg-white p-3 shadow-xs">
+      <div className="ring-primary/30 rounded-2xl bg-white p-3 shadow-xs ring-1">
         <QRCodeSVG value={profileUrl} size={144} level="M" includeMargin={false} />
       </div>
       <div className="space-y-1">
-        <p className="text-muted-foreground text-xs uppercase tracking-wider">
+        <p className="text-muted-foreground font-mono text-[10px] uppercase tracking-widest">
           Permanent UID
         </p>
-        <p className="text-foreground font-mono text-lg font-semibold tracking-wider">
+        <p className="text-primary font-heading text-xl font-bold tracking-wider">
           {uid}
         </p>
       </div>

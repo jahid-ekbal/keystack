@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, UserPlus } from "lucide-react";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { Button } from "@/components/shadcnui/button";
 import {
@@ -17,6 +16,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/shadcnui/field";
 import { Input } from "@/components/shadcnui/input";
 import { toast } from "@/components/shadcnui/toast";
+import { BrandMark } from "@/components/shared/BrandMark";
 import { signUp } from "@/lib/auth/auth-client";
 import { registerSchema, type RegisterInput } from "@/lib/zodSchema";
 
@@ -71,13 +71,13 @@ export const RegisterForm = () => {
   };
 
   return (
-    <Card className="border-border bg-card relative w-full max-w-md overflow-hidden">
+    <Card className="vireo-glow-card border-border bg-card/90 relative w-full max-w-md overflow-hidden rounded-2xl shadow-2xl backdrop-blur-xl">
       <BorderBeam size={90} duration={9} />
       <CardHeader className="text-center">
-        <div className="bg-primary/10 text-primary mx-auto mb-2 flex size-11 items-center justify-center rounded-xl">
-          <UserPlus className="size-5" />
+        <div className="mx-auto mb-2 flex justify-center">
+          <BrandMark size="lg" />
         </div>
-        <CardTitle className="font-heading text-xl">Create your account</CardTitle>
+        <CardTitle className="font-heading text-xl font-bold">Create your account</CardTitle>
         <CardDescription>
           You will receive a permanent 9-digit numeric UID automatically.
         </CardDescription>
@@ -177,9 +177,13 @@ export const RegisterForm = () => {
             )}
           />
 
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-            <span>Create Account</span>
+          <Button
+            type="submit"
+            className="w-full"
+            loading={isSubmitting}
+            loadingText="Provisioning UID"
+          >
+            Create Account
           </Button>
         </form>
 
