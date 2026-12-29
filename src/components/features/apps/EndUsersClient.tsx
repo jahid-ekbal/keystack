@@ -7,8 +7,23 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, RefreshCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/shadcnui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shadcnui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcnui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/shadcnui/field";
 import { Input } from "@/components/shadcnui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shadcnui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcnui/table";
 import { toast } from "@/components/shadcnui/toast";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -24,21 +39,34 @@ import {
   toggleEndUserPauseAction,
 } from "@/server/actions/licensing";
 
+interface EndUserRow {
+  id: string;
+  username: string;
+  hwid: string | null;
+  ip: string | null;
+  banned: boolean;
+  paused: boolean;
+  subscriptions: string[];
+  devicesCount: number;
+  lastLoginAt: string | null;
+}
+
 interface EndUsersClientProps {
   appId: string;
   subscriptions: Array<{ id: string; name: string }>;
-  users: Array<{
-    id: string;
-    username: string;
-    hwid: string | null;
-    ip: string | null;
-    banned: boolean;
-    paused: boolean;
-    subscriptions: string[];
-    devicesCount: number;
-    lastLoginAt: string | null;
-  }>;
+  users: EndUserRow[];
 }
+
+const DURATION_UNITS: Record<CreateEndUserInput["durationUnit"], string> = {
+  seconds: "Seconds",
+  minutes: "Minutes",
+  hours: "Hours",
+  days: "Days",
+  weeks: "Weeks",
+  months: "Months",
+  years: "Years",
+  lifetime: "Lifetime",
+};
 
 export const EndUsersClient = ({
   appId,
@@ -47,6 +75,11 @@ export const EndUsersClient = ({
 }: EndUsersClientProps) => {
   const router = useRouter();
   const [extendDays, setExtendDays] = useState(7);
+  const [resetTarget, setResetTarget] = useState<EndUserRow | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [resetBusy, setResetBusy] = useState(false);
+
+  const subLabels = Object.fromEntries(subscriptions.map((s) => [s.id, s.name]));
 
   const form = useForm<CreateEndUserInput>({
     resolver: zodResolver(createEndUserSchema),
@@ -71,6 +104,32 @@ export const EndUsersClient = ({
     router.refresh();
   };
 
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetTarget) return;
+    if (newPassword.length < 6) {
+      toast.add({
+        title: "Invalid password",
+        description: "Password must be at least 6 characters.",
+      });
+      return;
+    }
+    setResetBusy(true);
+    try {
+      const res = await resetEndUserPasswordAction(appId, resetTarget.id, newPassword);
+      toast.add({
+        title: res.ok ? "Password updated" : "Error",
+        description: res.ok ? "Re-hashed with Argon2id." : res.error,
+      });
+      if (res.ok) {
+        setResetTarget(null);
+        setNewPassword("");
+      }
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -85,11 +144,10 @@ export const EndUsersClient = ({
               min={1}
               value={extendDays}
               onChange={(e) => setExtendDays(Number(e.target.value))}
-              className="h-8 w-20 text-xs"
+              className="h-9 w-20 text-xs"
             />
             <Button
               type="button"
-              size="sm"
               variant="outline"
               onClick={async () => {
                 const res = await extendActiveSubscriptionsAction(appId, extendDays, "days");
@@ -107,14 +165,18 @@ export const EndUsersClient = ({
           </div>
         </CardHeader>
         <CardContent>
-          <form onSubmit={form.handleSubmit(handleCreate)} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+          <form
+            onSubmit={form.handleSubmit(handleCreate)}
+            noValidate
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:items-end"
+          >
             <Controller
               name="username"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor={field.name}>Username</FieldLabel>
-                  <Input {...field} id={field.name} />
+                  <Input {...field} id={field.name} placeholder="alice" />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -125,7 +187,7 @@ export const EndUsersClient = ({
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                  <Input {...field} id={field.name} type="password" />
+                  <Input {...field} id={field.name} type="password" placeholder="Min 6 chars" />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -136,18 +198,24 @@ export const EndUsersClient = ({
               render={({ field }) => (
                 <Field>
                   <FieldLabel htmlFor={field.name}>Subscription</FieldLabel>
-                  <select
-                    id={field.name}
+                  <Select
+                    items={subLabels}
                     value={field.value}
-                    onChange={field.onChange}
-                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                    onValueChange={(val) => {
+                      if (val) field.onChange(val);
+                    }}
                   >
-                    {subscriptions.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger id={field.name} className="w-full">
+                      <SelectValue placeholder="Select tier" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {subscriptions.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </Field>
               )}
             />
@@ -156,7 +224,7 @@ export const EndUsersClient = ({
               control={form.control}
               render={({ field }) => (
                 <Field>
-                  <FieldLabel htmlFor={field.name}>Days</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>Duration</FieldLabel>
                   <Input
                     {...field}
                     id={field.name}
@@ -167,7 +235,34 @@ export const EndUsersClient = ({
                 </Field>
               )}
             />
-            <Button type="submit" size="sm" disabled={form.formState.isSubmitting}>
+            <Controller
+              name="durationUnit"
+              control={form.control}
+              render={({ field }) => (
+                <Field>
+                  <FieldLabel htmlFor={field.name}>Unit</FieldLabel>
+                  <Select
+                    items={DURATION_UNITS}
+                    value={field.value}
+                    onValueChange={(val) => {
+                      if (val) field.onChange(val as CreateEndUserInput["durationUnit"]);
+                    }}
+                  >
+                    <SelectTrigger id={field.name} className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(DURATION_UNITS).map(([val, label]) => (
+                        <SelectItem key={val} value={val}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              )}
+            />
+            <Button type="submit" className="w-full lg:w-auto" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting && <Loader2 className="size-4 animate-spin" />}
               <span>Create User</span>
             </Button>
@@ -228,14 +323,9 @@ export const EndUsersClient = ({
                         type="button"
                         variant="ghost"
                         size="xs"
-                        onClick={async () => {
-                          const next = window.prompt(`New password for ${u.username} (min 6 chars):`);
-                          if (!next) return;
-                          const res = await resetEndUserPasswordAction(appId, u.id, next);
-                          toast.add({
-                            title: res.ok ? "Password updated" : "Error",
-                            description: res.ok ? "Re-hashed with Argon2id." : res.error,
-                          });
+                        onClick={() => {
+                          setResetTarget(u);
+                          setNewPassword("");
                         }}
                       >
                         Reset Pass
@@ -281,6 +371,40 @@ export const EndUsersClient = ({
           </Table>
         </CardContent>
       </Card>
+
+      <Dialog open={Boolean(resetTarget)} onOpenChange={(open) => !open && setResetTarget(null)}>
+        <DialogContent>
+          <form onSubmit={handlePasswordSubmit} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>Reset End-User Password</DialogTitle>
+              <DialogDescription>
+                Set a new Argon2id password for {resetTarget?.username}.
+              </DialogDescription>
+            </DialogHeader>
+            <Field>
+              <FieldLabel htmlFor="enduser-reset-pass">New Password (min 6 characters)</FieldLabel>
+              <Input
+                id="enduser-reset-pass"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Enter new password"
+                autoComplete="new-password"
+                autoFocus
+              />
+            </Field>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setResetTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={resetBusy}>
+                {resetBusy && <Loader2 className="size-4 animate-spin" />}
+                <span>Update Password</span>
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

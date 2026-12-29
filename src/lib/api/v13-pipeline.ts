@@ -10,7 +10,9 @@ import {
 import { checkRateLimit, consumeNonce } from "@/lib/cache/rate-limit";
 import { getClientIp } from "@/lib/auth/guards";
 import prisma from "@/lib/dbClient/prisma";
-import { apiJson, ipMatchesEntry } from "@/lib/utils/api-response";
+import { WebhookBlockedError, safeWebhookFetch } from "@/lib/security/ssrf";
+import { apiJson } from "@/lib/utils/api-response";
+import { ipMatchesEntry, normalizeIp } from "@/lib/utils/ip";
 import type { Application } from "@generated/prisma/client";
 import type { OutboundWebhookEvent } from "@/lib/types";
 import type { NextResponse } from "next/server";
@@ -79,8 +81,9 @@ export const recordAppAudit = async (params: {
         event: params.event,
         ip: params.ip ?? null,
         hwid: params.hwid ?? null,
-        metadata: params.metadata
-          ? JSON.parse(JSON.stringify(params.metadata))
+        metadata:
+          params.metadata ?
+            JSON.parse(JSON.stringify(params.metadata))
           : undefined,
       },
     });
@@ -137,9 +140,8 @@ export const dispatchOutboundWebhooks = async (params: {
         while (attempts < maxAttempts && !success) {
           attempts += 1;
           try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 5000);
-            const res = await fetch(url, {
+            const res = await safeWebhookFetch({
+              url,
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -147,16 +149,19 @@ export const dispatchOutboundWebhooks = async (params: {
                 "X-KeyStack-Signature": signature,
               },
               body: payloadBody,
-              signal: controller.signal,
+              timeoutMs: 5000,
+              maxResponseBytes: 4096,
             });
-            clearTimeout(timer);
-            statusCode = res.status;
-            success = res.ok;
-            if (!res.ok) {
-              errorMsg = `HTTP ${res.status}`;
+            statusCode = res.statusCode;
+            success = res.statusCode >= 200 && res.statusCode < 300;
+            if (!success) {
+              errorMsg = `HTTP ${res.statusCode}`;
             }
           } catch (err) {
             errorMsg = err instanceof Error ? err.message : "Network error";
+            if (err instanceof WebhookBlockedError) {
+              break;
+            }
           }
         }
 
@@ -197,11 +202,13 @@ export const checkBlacklistAndWhitelist = async (params: {
     }
   }
 
-  const orFilters: Array<{ type: "ip" | "hwid" | "username" | "country"; value: string }> = [
-    { type: "ip", value: params.ip },
-  ];
+  const orFilters: Array<{
+    type: "ip" | "hwid" | "username" | "country";
+    value: string;
+  }> = [{ type: "ip", value: normalizeIp(params.ip) }];
   if (params.hwid) orFilters.push({ type: "hwid", value: params.hwid });
-  if (params.username) orFilters.push({ type: "username", value: params.username });
+  if (params.username)
+    orFilters.push({ type: "username", value: params.username });
   if (params.countryCode) {
     orFilters.push({ type: "country", value: params.countryCode });
   }
@@ -233,8 +240,7 @@ export const verifyAppRequest = async (
     skipPauseCheck?: boolean;
   },
 ): Promise<
-  | { ok: true; ctx: ResolvedAppContext }
-  | { ok: false; response: NextResponse }
+  { ok: true; ctx: ResolvedAppContext } | { ok: false; response: NextResponse }
 > => {
   const ip = getClientIp(req);
   const countryCode = extractCountryCode(req);
@@ -322,14 +328,14 @@ export const verifyAppRequest = async (
     if (timestampHeader && nonceHeader) {
       const ts = Number(timestampHeader);
       const nowSec = Math.floor(Date.now() / 1000);
-      if (
-        Number.isNaN(ts) ||
-        Math.abs(nowSec - ts) > app.antiReplayWindowSec
-      ) {
+      if (Number.isNaN(ts) || Math.abs(nowSec - ts) > app.antiReplayWindowSec) {
         return {
           ok: false,
           response: apiJson(
-            { success: false, message: "Request timestamp outside allowed window." },
+            {
+              success: false,
+              message: "Request timestamp outside allowed window.",
+            },
             { status: 401, ed25519PrivateKeyPem, nonce: nonceHeader },
           ),
         };
@@ -343,7 +349,10 @@ export const verifyAppRequest = async (
         return {
           ok: false,
           response: apiJson(
-            { success: false, message: "Duplicate nonce rejected (anti-replay)." },
+            {
+              success: false,
+              message: "Duplicate nonce rejected (anti-replay).",
+            },
             { status: 409, ed25519PrivateKeyPem, nonce: nonceHeader },
           ),
         };
@@ -457,7 +466,11 @@ export const parseV13Body = async (
   try {
     const rawBody = await req.text();
     const parsed = rawBody ? (JSON.parse(rawBody) as unknown) : {};
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
       return null;
     }
     return { rawBody, parsed: parsed as Record<string, unknown> };
@@ -488,7 +501,9 @@ export const validateAppSession = async (params: {
     return null;
   }
   if (session.expiresAt.getTime() <= Date.now()) {
-    await prisma.appSession.delete({ where: { id: session.id } }).catch(() => {});
+    await prisma.appSession
+      .delete({ where: { id: session.id } })
+      .catch(() => {});
     return null;
   }
   if (params.requireValidatedUser && (!session.validated || !session.endUser)) {
@@ -515,8 +530,9 @@ export const formatEndUserInfo = (endUser: {
       subscription: s.subscription.name,
       level: s.subscription.level,
       expiry: s.expiresAt ? s.expiresAt.toISOString() : "lifetime",
-      timeleftSeconds: s.expiresAt
-        ? Math.max(0, Math.floor((s.expiresAt.getTime() - now) / 1000))
+      timeleftSeconds:
+        s.expiresAt ?
+          Math.max(0, Math.floor((s.expiresAt.getTime() - now) / 1000))
         : -1,
     }));
 

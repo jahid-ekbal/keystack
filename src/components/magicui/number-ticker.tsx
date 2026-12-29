@@ -14,7 +14,7 @@ interface NumberTickerProps extends React.ComponentPropsWithoutRef<"span"> {
 
 export const NumberTicker = ({
   value,
-  startValue = 0,
+  startValue,
   direction = "up",
   delay = 0,
   className,
@@ -22,7 +22,8 @@ export const NumberTicker = ({
   ...props
 }: NumberTickerProps) => {
   const ref = useRef<HTMLSpanElement>(null);
-  const motionValue = useMotionValue(direction === "down" ? value : startValue);
+  const resolvedStart = startValue ?? value;
+  const motionValue = useMotionValue(direction === "down" ? value : resolvedStart);
   const springValue = useSpring(motionValue, {
     damping: 35,
     stiffness: 260,
@@ -32,14 +33,14 @@ export const NumberTicker = ({
   useEffect(() => {
     if (!isInView) return;
     if (delay <= 0) {
-      motionValue.set(direction === "down" ? startValue : value);
+      motionValue.set(direction === "down" ? resolvedStart : value);
       return;
     }
     const timer = setTimeout(() => {
-      motionValue.set(direction === "down" ? startValue : value);
+      motionValue.set(direction === "down" ? resolvedStart : value);
     }, delay * 1000);
     return () => clearTimeout(timer);
-  }, [motionValue, isInView, delay, value, direction, startValue]);
+  }, [motionValue, isInView, delay, value, direction, resolvedStart]);
 
   useEffect(() => {
     const unsubscribe = springValue.on("change", (latest) => {

@@ -52,7 +52,6 @@ export const VariablesClient = ({ appId, variables }: VariablesClientProps) => {
             />
             <Button
               type="button"
-              size="sm"
               onClick={async () => {
                 const res = await upsertAppVariableAction(appId, {
                   key,

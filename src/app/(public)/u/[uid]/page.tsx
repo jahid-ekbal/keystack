@@ -5,6 +5,7 @@ import { QrProfileCard } from "@/components/shared/QrProfileCard";
 import { isValidUid } from "@/lib/auth/uid";
 import prisma from "@/lib/dbClient/prisma";
 import { clientEnv } from "@/lib/env/clientEnv";
+import { getInitials } from "@/lib/utils";
 import { formatDateShort } from "@/lib/utils/formatDate";
 import type { Metadata } from "next";
 
@@ -57,12 +58,7 @@ const PublicProfilePage = async ({
           <Avatar className="mx-auto size-20 sm:mx-0">
             {user.image && <AvatarImage src={user.image} alt={user.name} />}
             <AvatarFallback className="bg-primary/15 text-primary text-2xl font-semibold">
-              {user.name
-                .trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((p) => p[0]?.toUpperCase() ?? "")
-                .join("") || "KS"}
+              {getInitials(user.name)}
             </AvatarFallback>
           </Avatar>
           <div>

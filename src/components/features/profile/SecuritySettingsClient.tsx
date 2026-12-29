@@ -38,6 +38,46 @@ interface SecuritySettingsClientProps {
   }>;
 }
 
+const formatSessionIp = (ip: string | null): string => {
+  if (!ip) return "Unknown IP";
+  const clean = ip.trim();
+  if (
+    clean === "0000:0000:0000:0000:0000:0000:0000:0000" ||
+    clean === "::1" ||
+    clean === "::" ||
+    clean === "127.0.0.1" ||
+    clean === "::ffff:127.0.0.1"
+  ) {
+    return "Localhost";
+  }
+  return clean;
+};
+
+const summarizeUserAgent = (ua: string | null): string => {
+  if (!ua) return "Browser session";
+  const browser = ua.includes("Edg/")
+    ? "Edge"
+    : ua.includes("Firefox/")
+      ? "Firefox"
+      : ua.includes("Chrome/")
+        ? "Chrome"
+        : ua.includes("Safari/")
+          ? "Safari"
+          : "Browser";
+  const os = ua.includes("Windows")
+    ? "Windows"
+    : ua.includes("Mac OS X")
+      ? "macOS"
+      : ua.includes("Linux")
+        ? "Linux"
+        : ua.includes("Android")
+          ? "Android"
+          : ua.includes("iPhone") || ua.includes("iPad")
+            ? "iOS"
+            : "Unknown OS";
+  return `${browser} on ${os}`;
+};
+
 export const SecuritySettingsClient = ({
   twoFactorEnabled: initialTwoFactor,
   currentSessionToken,
@@ -361,15 +401,15 @@ export const SecuritySettingsClient = ({
                 key={s.id}
                 className="border-border flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3"
               >
-                <div className="min-w-0 space-y-0.5">
+                <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex items-center gap-2">
                     <span className="truncate text-sm font-medium">
-                      {s.ipAddress || "Unknown IP"}
+                      {summarizeUserAgent(s.userAgent)} · {formatSessionIp(s.ipAddress)}
                     </span>
                     {isCurrent && <StatusBadge status="active" label="Current" />}
                   </div>
-                  <p className="text-muted-foreground truncate text-xs">
-                    {s.userAgent || "Browser session"}
+                  <p className="text-muted-foreground truncate font-mono text-[11px]">
+                    {s.userAgent || "Unknown user agent"}
                   </p>
                   <p className="text-muted-foreground text-[11px]">
                     Started {formatDateTime(s.createdAt)} · Expires {formatDateTime(s.expiresAt)}

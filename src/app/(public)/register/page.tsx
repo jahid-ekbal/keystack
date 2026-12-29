@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Lock } from "lucide-react";
 import { buttonVariants } from "@/components/shadcnui/button";
 import { getServerSession } from "@/lib/auth/guards";
+import { ensureBootstrapSeed } from "@/lib/auth/seed-bootstrap";
 import prisma from "@/lib/dbClient/prisma";
 import { RegisterForm } from "@/components/features/auth/RegisterForm";
 import type { Metadata } from "next";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 const RegisterPage = async () => {
+  await ensureBootstrapSeed();
   const session = await getServerSession();
   if (session) {
     redirect(session.user.role === "admin" ? "/admin" : "/dashboard");

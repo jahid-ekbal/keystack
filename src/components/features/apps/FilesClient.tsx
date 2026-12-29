@@ -136,7 +136,7 @@ export const FilesClient = ({
             Files upload directly via presigned PUT URLs and are served only to authorized subscription tiers via short-lived presigned GET URLs.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-end gap-4">
+        <CardContent className="flex-row flex-wrap items-end gap-4">
           <Field className="max-w-[180px]">
             <FieldLabel htmlFor="min-sub-level">Min Sub Level</FieldLabel>
             <Input
@@ -149,7 +149,6 @@ export const FilesClient = ({
           </Field>
           <Button
             type="button"
-            size="sm"
             disabled={uploading || !storageConfigured}
             onClick={openFilePicker}
           >

@@ -15,6 +15,13 @@ import {
 } from "@/components/shadcnui/card";
 import { Field, FieldError, FieldLabel } from "@/components/shadcnui/field";
 import { Input } from "@/components/shadcnui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shadcnui/select";
 import { Switch } from "@/components/shadcnui/switch";
 import {
   Table,
@@ -64,6 +71,30 @@ interface LicensesClientProps {
   }>;
 }
 
+const CHARSET_LABELS: Record<GenerateLicensesInput["charset"], string> = {
+  alnum: "Alphanumeric",
+  alpha: "Letters",
+  numeric: "Numbers",
+  hex: "Hexadecimal",
+};
+
+const CASING_LABELS: Record<GenerateLicensesInput["casing"], string> = {
+  upper: "Uppercase",
+  lower: "Lowercase",
+  mixed: "Mixed Case",
+};
+
+const DURATION_UNIT_LABELS: Record<GenerateLicensesInput["durationUnit"], string> = {
+  seconds: "Seconds",
+  minutes: "Minutes",
+  hours: "Hours",
+  days: "Days",
+  weeks: "Weeks",
+  months: "Months",
+  years: "Years",
+  lifetime: "Lifetime",
+};
+
 export const LicensesClient = ({
   appId,
   multiDeviceEnabled,
@@ -73,6 +104,10 @@ export const LicensesClient = ({
 }: LicensesClientProps) => {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  const subLabels = Object.fromEntries(
+    subscriptions.map((s) => [s.id, `${s.name} (L${s.level})`]),
+  );
 
   const form = useForm<GenerateLicensesInput>({
     resolver: zodResolver(generateLicensesSchema),
@@ -156,25 +191,31 @@ export const LicensesClient = ({
         </CardHeader>
         <CardContent>
           <form onSubmit={form.handleSubmit(handleGenerate)} noValidate className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <Controller
                 name="subscriptionId"
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={field.name}>Subscription</FieldLabel>
-                    <select
-                      id={field.name}
+                    <Select
+                      items={subLabels}
                       value={field.value}
-                      onChange={field.onChange}
-                      className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                      onValueChange={(val) => {
+                        if (val) field.onChange(val);
+                      }}
                     >
-                      {subscriptions.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name} (L{s.level})
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger id={field.name} className="w-full">
+                        <SelectValue placeholder="Select tier" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {subscriptions.map((s) => (
+                          <SelectItem key={s.id} value={s.id}>
+                            {s.name} (L{s.level})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
@@ -213,17 +254,51 @@ export const LicensesClient = ({
                 render={({ field }) => (
                   <Field>
                     <FieldLabel htmlFor={field.name}>Charset</FieldLabel>
-                    <select
-                      id={field.name}
+                    <Select
+                      items={CHARSET_LABELS}
                       value={field.value}
-                      onChange={field.onChange}
-                      className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                      onValueChange={(val) => {
+                        if (val) field.onChange(val as GenerateLicensesInput["charset"]);
+                      }}
                     >
-                      <option value="alnum">Alphanumeric</option>
-                      <option value="alpha">Letters</option>
-                      <option value="numeric">Numbers</option>
-                      <option value="hex">Hexadecimal</option>
-                    </select>
+                      <SelectTrigger id={field.name} className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(CHARSET_LABELS).map(([val, label]) => (
+                          <SelectItem key={val} value={val}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
+              />
+              <Controller
+                name="casing"
+                control={form.control}
+                render={({ field }) => (
+                  <Field>
+                    <FieldLabel htmlFor={field.name}>Casing</FieldLabel>
+                    <Select
+                      items={CASING_LABELS}
+                      value={field.value}
+                      onValueChange={(val) => {
+                        if (val) field.onChange(val as GenerateLicensesInput["casing"]);
+                      }}
+                    >
+                      <SelectTrigger id={field.name} className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(CASING_LABELS).map(([val, label]) => (
+                          <SelectItem key={val} value={val}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </Field>
                 )}
               />
@@ -252,21 +327,24 @@ export const LicensesClient = ({
                 render={({ field }) => (
                   <Field>
                     <FieldLabel htmlFor={field.name}>Unit</FieldLabel>
-                    <select
-                      id={field.name}
+                    <Select
+                      items={DURATION_UNIT_LABELS}
                       value={field.value}
-                      onChange={field.onChange}
-                      className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                      onValueChange={(val) => {
+                        if (val) field.onChange(val as GenerateLicensesInput["durationUnit"]);
+                      }}
                     >
-                      <option value="seconds">Seconds</option>
-                      <option value="minutes">Minutes</option>
-                      <option value="hours">Hours</option>
-                      <option value="days">Days</option>
-                      <option value="weeks">Weeks</option>
-                      <option value="months">Months</option>
-                      <option value="years">Years</option>
-                      <option value="lifetime">Lifetime</option>
-                    </select>
+                      <SelectTrigger id={field.name} className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(DURATION_UNIT_LABELS).map(([val, label]) => (
+                          <SelectItem key={val} value={val}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </Field>
                 )}
               />
@@ -278,12 +356,12 @@ export const LicensesClient = ({
                     <Field>
                       <FieldLabel htmlFor={field.name}>Seats</FieldLabel>
                       <Input
-                      {...field}
-                      id={field.name}
-                      type="number"
-                      min={1}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                    />
+                        {...field}
+                        id={field.name}
+                        type="number"
+                        min={1}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
                     </Field>
                   )}
                 />
@@ -292,7 +370,7 @@ export const LicensesClient = ({
                 name="note"
                 control={form.control}
                 render={({ field }) => (
-                  <Field>
+                  <Field className={multiDeviceEnabled ? "" : "lg:col-span-2"}>
                     <FieldLabel htmlFor={field.name}>Note</FieldLabel>
                     <Input {...field} id={field.name} placeholder="Optional batch note" />
                   </Field>
@@ -311,7 +389,7 @@ export const LicensesClient = ({
                   </div>
                 )}
               />
-              <Button type="submit" size="sm" disabled={form.formState.isSubmitting}>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="size-4 animate-spin" />}
                 <span>Generate Keys</span>
               </Button>

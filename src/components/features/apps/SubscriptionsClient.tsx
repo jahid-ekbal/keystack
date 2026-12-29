@@ -98,7 +98,7 @@ export const SubscriptionsClient = ({
                 </Field>
               )}
             />
-            <Button type="submit" size="sm" disabled={form.formState.isSubmitting}>
+            <Button type="submit" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting && <Loader2 className="size-4 animate-spin" />}
               <span>Add Tier</span>
             </Button>

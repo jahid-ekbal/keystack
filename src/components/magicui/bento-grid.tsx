@@ -23,7 +23,7 @@ export const BentoGrid = ({ children, className, ...props }: BentoGridProps) => 
   return (
     <div
       className={cn(
-        "grid w-full auto-rows-[18rem] grid-cols-1 gap-4 md:grid-cols-3",
+        "grid w-full auto-rows-[15.5rem] grid-cols-1 gap-4 md:grid-cols-3",
         className,
       )}
       {...props}

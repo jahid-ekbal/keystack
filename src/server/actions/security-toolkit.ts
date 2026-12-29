@@ -5,7 +5,8 @@ import { getAppAccessOrNull } from "@/lib/auth/guards";
 import { encryptSecret } from "@/lib/crypto/encryption";
 import { generateWebhookSecret } from "@/lib/crypto/secrets";
 import prisma from "@/lib/dbClient/prisma";
-import { isValidCidrOrIp } from "@/lib/utils/api-response";
+import { validateWebhookUrl } from "@/lib/security/ssrf";
+import { isValidCidrOrIp, isValidIp, normalizeIp } from "@/lib/utils/ip";
 import {
   appVariableSchema,
   binaryHashSchema,
@@ -26,10 +27,13 @@ export const addBlacklistAction = async (appId: string, raw: unknown) => {
       error: parsed.error.issues[0]?.message || "Invalid blacklist entry.",
     };
   }
+  if (parsed.data.type === "ip" && !isValidIp(parsed.data.value)) {
+    return { ok: false as const, error: "Enter a valid IP address." };
+  }
   const value =
-    parsed.data.type === "country"
-      ? parsed.data.value.toUpperCase()
-      : parsed.data.value;
+    parsed.data.type === "country" ? parsed.data.value.toUpperCase()
+    : parsed.data.type === "ip" ? normalizeIp(parsed.data.value)
+    : parsed.data.value;
   try {
     await prisma.blacklistEntry.create({
       data: {
@@ -61,14 +65,15 @@ export const addIpWhitelistAction = async (appId: string, raw: unknown) => {
   if (!parsed.success) {
     return { ok: false as const, error: "Invalid IP/CIDR entry." };
   }
-  if (!isValidCidrOrIp(parsed.data.ipCidr)) {
+  const normalizedCidr = parsed.data.ipCidr.trim();
+  if (!isValidCidrOrIp(normalizedCidr)) {
     return { ok: false as const, error: "Enter a valid IP or CIDR range." };
   }
   try {
     await prisma.ipWhitelistEntry.create({
       data: {
         appId,
-        ipCidr: parsed.data.ipCidr,
+        ipCidr: normalizedCidr,
         note: parsed.data.note || null,
       },
     });
@@ -233,6 +238,10 @@ export const createProxyWebhookAction = async (appId: string, raw: unknown) => {
       error: parsed.error.issues[0]?.message || "Invalid webhook.",
     };
   }
+  const urlCheck = await validateWebhookUrl(parsed.data.url);
+  if (!urlCheck.ok) {
+    return { ok: false as const, error: urlCheck.error };
+  }
   let headersEncrypted: string | null = null;
   if (parsed.data.defaultHeadersJson?.trim()) {
     try {
@@ -284,6 +293,10 @@ export const createOutboundWebhookAction = async (
       error: parsed.error.issues[0]?.message || "Invalid outbound webhook.",
     };
   }
+  const urlCheck = await validateWebhookUrl(parsed.data.url);
+  if (!urlCheck.ok) {
+    return { ok: false as const, error: urlCheck.error };
+  }
   const signingSecret = generateWebhookSecret();
   await prisma.outboundWebhook.create({
     data: {
@@ -307,6 +320,21 @@ export const deleteOutboundWebhookAction = async (
   const access = await getAppAccessOrNull(appId);
   if (!access) return { ok: false as const, error: "Forbidden." };
   await prisma.outboundWebhook.deleteMany({ where: { id, appId } });
+  revalidatePath(`/apps/${appId}/webhooks`);
+  return { ok: true as const };
+};
+
+export const toggleOutboundWebhookAction = async (
+  appId: string,
+  id: string,
+  active: boolean,
+) => {
+  const access = await getAppAccessOrNull(appId);
+  if (!access) return { ok: false as const, error: "Forbidden." };
+  await prisma.outboundWebhook.updateMany({
+    where: { id, appId },
+    data: { active },
+  });
   revalidatePath(`/apps/${appId}/webhooks`);
   return { ok: true as const };
 };

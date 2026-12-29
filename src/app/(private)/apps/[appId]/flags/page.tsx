@@ -28,6 +28,7 @@ const AppFlagsPage = async ({
       />
       <FeatureFlagsClient
         appId={appId}
+        featureFlagsEnabled={access.app.featureFlagsEnabled}
         flags={flags.map((f) => ({
           id: f.id,
           key: f.key,
@@ -35,6 +36,7 @@ const AppFlagsPage = async ({
           killSwitch: f.killSwitch,
           description: f.description,
           minVersion: f.minVersion,
+          payloadJson: f.payload ? JSON.stringify(f.payload) : null,
         }))}
       />
     </div>

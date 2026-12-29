@@ -31,9 +31,9 @@ export const POST = async (req: Request) => {
 
   const { app, ed25519PrivateKeyPem, ip, countryCode, nonce } = check.ctx;
   const sessionid =
-    typeof body.parsed.sessionid === "string"
-      ? body.parsed.sessionid.trim()
-      : "";
+    typeof body.parsed.sessionid === "string" ?
+      body.parsed.sessionid.trim()
+    : "";
   const username =
     typeof body.parsed.username === "string" ? body.parsed.username.trim() : "";
   const pass = typeof body.parsed.pass === "string" ? body.parsed.pass : "";
@@ -47,6 +47,13 @@ export const POST = async (req: Request) => {
         success: false,
         message: "Missing required fields: sessionid, username, pass, key.",
       },
+      { status: 400, ed25519PrivateKeyPem, nonce },
+    );
+  }
+
+  if (app.hwidLockEnabled && !hwid) {
+    return apiJson(
+      { success: false, message: "Missing required field: hwid." },
       { status: 400, ed25519PrivateKeyPem, nonce },
     );
   }
@@ -195,7 +202,10 @@ export const POST = async (req: Request) => {
     event: "user.registered",
     ip,
     hwid,
-    metadata: { licenseKey: license.key, subscription: license.subscription.name },
+    metadata: {
+      licenseKey: license.key,
+      subscription: license.subscription.name,
+    },
     retentionDays: app.logRetentionDays,
   });
 
