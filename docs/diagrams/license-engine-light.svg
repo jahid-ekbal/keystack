@@ -1,75 +1,119 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" fill="none">
-  <style>
-    @keyframes lStep1 { 0%, 24% { stroke: #586F0A; } 25%, 100% { stroke: #D2DAC2; } }
-    @keyframes lStep2 { 0%, 24% { stroke: #D2DAC2; } 25%, 49% { stroke: #C47506; } 50%, 100% { stroke: #D2DAC2; } }
-    @keyframes lStep3 { 0%, 49% { stroke: #D2DAC2; } 50%, 74% { stroke: #15803D; } 75%, 100% { stroke: #D2DAC2; } }
-    @keyframes lStep4 { 0%, 74% { stroke: #D2DAC2; } 75%, 99% { stroke: #586F0A; } 100% { stroke: #D2DAC2; } }
-    @keyframes lDash { to { stroke-dashoffset: -32; } }
-    @keyframes lPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-    .c1 { animation: lStep1 6.4s infinite; }
-    .c2 { animation: lStep2 6.4s infinite; }
-    .c3 { animation: lStep3 6.4s infinite; }
-    .c4 { animation: lStep4 6.4s infinite; }
-    .wire { stroke-dasharray: 7 7; animation: lDash 1s linear infinite; }
-    .pulse { animation: lPulse 1.8s ease-in-out infinite; }
-  </style>
-  <rect width="1000" height="320" rx="20" fill="#F7F8F3" stroke="#15803D" stroke-opacity="0.22" stroke-width="1.5" />
-  <text x="32" y="38" fill="#15803D" font-family="ui-monospace, monospace" font-size="12" font-weight="700" letter-spacing="1.6">PIPELINE 03 / LICENSE LIFECYCLE, FLOATING HWID SEATS &amp; OFFLINE .LIC ENGINE</text>
-  <circle class="pulse" cx="962" cy="34" r="5" fill="#15803D" />
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="268" viewBox="0 0 860 268" role="img" aria-labelledby="title">
+<title id="title">KeyStack licensing engine: Batch Minting and Key Redemption branch across Single HWID Lock, N-Device Floating Seats, and Offline .lic Ed25519 bundles before converging at Live Heartbeat and Kill-Switch checks.</title>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.h{font-size:12px;font-weight:600;fill:#1f2328}
+.n{font-size:12px;font-weight:600;fill:#1f2328}
+.m{font-size:11px;fill:#59636e}
+.off{opacity:0}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flow{fill:none;stroke:#0969da;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:26 120;stroke-dashoffset:26;opacity:0}
+.flow-p{fill:none;stroke:#8250df;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:26 120;stroke-dashoffset:26;opacity:0}
+.flow-g{fill:none;stroke:#1a7f37;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:26 120;stroke-dashoffset:26;opacity:0}
+@keyframes hdr_run{0%,74%{opacity:1}76%,92%{opacity:0}94%,100%{opacity:1}}
+@keyframes hdr_ok{0%,74%{opacity:0}76%,92%{opacity:1}94%,100%{opacity:0}}
+@keyframes n1_p{0%,3%{opacity:1}4%,92%{opacity:0}94%,100%{opacity:1}}
+@keyframes n1_r{0%,3%{opacity:0}4%,14%{opacity:1}16%,100%{opacity:0}}
+@keyframes n1_d{0%,14%{opacity:0}16%,92%{opacity:1}94%,100%{opacity:0}}
+@keyframes f12{0%,14%{opacity:0;stroke-dashoffset:26}16%{opacity:1;stroke-dashoffset:26}24%{opacity:1;stroke-dashoffset:-100}25%,100%{opacity:0;stroke-dashoffset:-100}}
+@keyframes n2_p{0%,21%{opacity:1}23%,92%{opacity:0}94%,100%{opacity:1}}
+@keyframes n2_r{0%,21%{opacity:0}23%,34%{opacity:1}36%,100%{opacity:0}}
+@keyframes n2_d{0%,34%{opacity:0}36%,92%{opacity:1}94%,100%{opacity:0}}
+@keyframes f23{0%,34%{opacity:0;stroke-dashoffset:26}36%{opacity:1;stroke-dashoffset:26}44%{opacity:1;stroke-dashoffset:-100}45%,100%{opacity:0;stroke-dashoffset:-100}}
+@keyframes n3a_p{0%,41%{opacity:1}43%,92%{opacity:0}94%,100%{opacity:1}}
+@keyframes n3a_r{0%,41%{opacity:0}43%,52%{opacity:1}54%,100%{opacity:0}}
+@keyframes n3a_d{0%,52%{opacity:0}54%,92%{opacity:1}94%,100%{opacity:0}}
+@keyframes n3b_p{0%,41%{opacity:1}43%,92%{opacity:0}94%,100%{opacity:1}}
+@keyframes n3b_r{0%,41%{opacity:0}43%,55%{opacity:1}57%,100%{opacity:0}}
+@keyframes n3b_d{0%,55%{opacity:0}57%,92%{opacity:1}94%,100%{opacity:0}}
+@keyframes n3c_p{0%,41%{opacity:1}43%,92%{opacity:0}94%,100%{opacity:1}}
+@keyframes n3c_r{0%,41%{opacity:0}43%,58%{opacity:1}60%,100%{opacity:0}}
+@keyframes n3c_d{0%,58%{opacity:0}60%,92%{opacity:1}94%,100%{opacity:0}}
+@keyframes f34{0%,56%{opacity:0;stroke-dashoffset:26}58%{opacity:1;stroke-dashoffset:26}67%{opacity:1;stroke-dashoffset:-100}68%,100%{opacity:0;stroke-dashoffset:-100}}
+@keyframes n4_p{0%,64%{opacity:1}66%,92%{opacity:0}94%,100%{opacity:1}}
+@keyframes n4_r{0%,64%{opacity:0}66%,74%{opacity:1}76%,100%{opacity:0}}
+@keyframes n4_d{0%,74%{opacity:0}76%,92%{opacity:1}94%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){g,circle,path.flow,path.flow-p,path.flow-g{animation:none!important}}
+</style>
+<clipPath id="panel"><rect x=".5" y=".5" width="859" height="267" rx="8"/></clipPath>
+<g clip-path="url(#panel)">
+<rect width="860" height="268" fill="#ffffff"/>
+<rect y="42" width="860" height="226" fill="#f6f8fa"/>
+</g>
+<path d="M0 42.5H860" stroke="#d1d9e0"/>
+<rect x=".5" y=".5" width="859" height="267" rx="8" fill="none" stroke="#d1d9e0"/>
 
-  <line x1="226" y1="162" x2="270" y2="162" stroke="#586F0A" stroke-width="2" class="wire" />
-  <line x1="472" y1="162" x2="516" y2="162" stroke="#C47506" stroke-width="2" class="wire" />
-  <line x1="718" y1="162" x2="762" y2="162" stroke="#15803D" stroke-width="2" class="wire" />
+<text x="18" y="26"><tspan class="h">keystack/offline-lic.ts</tspan><tspan class="m" dx="10">flow: Masks · Seats · keystack-lic-v1</tspan></text>
+<g class="off" style="animation:hdr_run 6.4s linear infinite">
+<circle class="spin" cx="834" cy="21" r="6" fill="none" stroke="#0969da" stroke-width="2" stroke-dasharray="26 12" stroke-linecap="round"/>
+<text x="820" y="25.5" text-anchor="end" class="h">Activating</text>
+</g>
+<g style="animation:hdr_ok 6.4s linear infinite">
+<circle cx="834" cy="21" r="7" fill="#1a7f37"/>
+<path d="M830.8 21.1l2.1 2.1 4.3-4.3" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="820" y="25.5" text-anchor="end" class="h">Licensed · Seat Bound</text>
+</g>
 
-  <g class="c1">
-    <rect x="24" y="72" width="202" height="206" rx="14" fill="#FFFFFF" stroke-width="2" />
-    <rect x="38" y="88" width="58" height="20" rx="10" fill="#586F0A" fill-opacity="0.14" />
-    <text x="67" y="102" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PHASE 01</text>
-    <text x="38" y="132" fill="#111509" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Batch Minting</text>
-    <text x="38" y="156" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Mask: KSTK-****-****</text>
-    <text x="38" y="176" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Duration: sec to lifetime</text>
-    <text x="38" y="196" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Status: Unused Key Pool</text>
-    <text x="38" y="216" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Max Batch: 500 Keys</text>
-    <rect x="38" y="236" width="174" height="22" rx="6" fill="#EEF2E5" />
-    <text x="125" y="251" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="10">CSV / TXT Export Ready</text>
-  </g>
+<g fill="none" stroke="#afb8c1" stroke-width="1.6">
+<path d="M174 154C198 154 198 154 222 154"/>
+<path d="M388 154C415 154 415 86 442 86"/>
+<path d="M388 154C415 154 415 154 442 154"/>
+<path d="M388 154C415 154 415 222 442 222"/>
+<path d="M618 86C645 86 645 154 672 154"/>
+<path d="M618 154C645 154 645 154 672 154"/>
+<path d="M618 222C645 222 645 154 672 154"/>
+</g>
 
-  <g class="c2">
-    <rect x="270" y="72" width="202" height="206" rx="14" fill="#FFFFFF" stroke-width="2" />
-    <rect x="284" y="88" width="58" height="20" rx="10" fill="#C47506" fill-opacity="0.14" />
-    <text x="313" y="102" text-anchor="middle" fill="#A66104" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PHASE 02</text>
-    <text x="284" y="132" fill="#111509" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Key Redemption</text>
-    <text x="284" y="156" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">/register or /license</text>
-    <text x="284" y="176" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Assign Subscription Tier</text>
-    <text x="284" y="196" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Compute Expiry (date-fns)</text>
-    <text x="284" y="216" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">/upgrade Extends Expiry</text>
-    <rect x="284" y="236" width="174" height="22" rx="6" fill="#EEF2E5" />
-    <text x="371" y="251" text-anchor="middle" fill="#A66104" font-family="ui-monospace, monospace" font-size="10">Status: Active Bound Key</text>
-  </g>
+<path class="flow" pathLength="100" d="M174 154C198 154 198 154 222 154" style="animation:f12 6.4s linear infinite"/>
+<path class="flow-p" pathLength="100" d="M388 154C415 154 415 86 442 86" style="animation:f23 6.4s linear infinite"/>
+<path class="flow-p" pathLength="100" d="M388 154C415 154 415 154 442 154" style="animation:f23 6.4s linear infinite"/>
+<path class="flow-p" pathLength="100" d="M388 154C415 154 415 222 442 222" style="animation:f23 6.4s linear infinite"/>
+<path class="flow-g" pathLength="100" d="M618 86C645 86 645 154 672 154" style="animation:f34 6.4s linear infinite"/>
+<path class="flow-g" pathLength="100" d="M618 154C645 154 645 154 672 154" style="animation:f34 6.4s linear infinite"/>
+<path class="flow-g" pathLength="100" d="M618 222C645 222 645 154 672 154" style="animation:f34 6.4s linear infinite"/>
 
-  <g class="c3">
-    <rect x="516" y="72" width="202" height="206" rx="14" fill="#FFFFFF" stroke-width="2" />
-    <rect x="530" y="88" width="58" height="20" rx="10" fill="#15803D" fill-opacity="0.14" />
-    <text x="559" y="102" text-anchor="middle" fill="#15803D" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PHASE 03</text>
-    <text x="530" y="132" fill="#111509" font-family="system-ui, sans-serif" font-size="15" font-weight="700">HWID &amp; N-Seats</text>
-    <text x="530" y="156" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Single-HWID Machine Lock</text>
-    <text x="530" y="176" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Floating Seats (N Devices)</text>
-    <text x="530" y="196" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Cooldown HWID Reset Gate</text>
-    <text x="530" y="216" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Free Trial Anti-Abuse</text>
-    <rect x="530" y="236" width="174" height="22" rx="6" fill="#EEF2E5" />
-    <text x="617" y="251" text-anchor="middle" fill="#15803D" font-family="ui-monospace, monospace" font-size="10">Hardware Bound Seats</text>
-  </g>
+<rect x="26" y="139" width="144" height="46" rx="7" fill="#ffffff" stroke="#d1d9e0"/>
+<rect x="22" y="134" width="148" height="46" rx="7" fill="#ffffff" stroke="#d1d9e0"/>
+<rect x="18" y="129" width="156" height="50" rx="7" fill="#ffffff" stroke="#d1d9e0"/>
+<g class="off" style="animation:n1_p 6.4s linear infinite"><circle cx="37" cy="154" r="6.25" fill="none" stroke="#8c959f" stroke-width="1.5"/></g>
+<g class="off" style="animation:n1_r 6.4s linear infinite"><circle class="spin" cx="37" cy="154" r="6" fill="none" stroke="#0969da" stroke-width="2" stroke-dasharray="26 12" stroke-linecap="round"/></g>
+<g style="animation:n1_d 6.4s linear infinite"><circle cx="37" cy="154" r="7" fill="#1a7f37"/><path d="M33.8 154.1l2.1 2.1 4.3-4.3" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="53" y="150" class="n">1. Batch Mint</text>
+<text x="53" y="166" class="m">Mask · Up to 500</text>
 
-  <g class="c4">
-    <rect x="762" y="72" width="214" height="206" rx="14" fill="#FFFFFF" stroke-width="2" />
-    <rect x="776" y="88" width="58" height="20" rx="10" fill="#586F0A" fill-opacity="0.14" />
-    <text x="805" y="102" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PHASE 04</text>
-    <text x="776" y="132" fill="#111509" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Heartbeat &amp; Offline</text>
-    <text x="776" y="156" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">/check Live Kill-Switch</text>
-    <text x="776" y="176" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">/flags Remote Rollout</text>
-    <text x="776" y="196" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">/offline-license Bundle</text>
-    <text x="776" y="216" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">keystack-lic-v1 + Grace</text>
-    <rect x="776" y="236" width="186" height="22" rx="6" fill="#EEF2E5" />
-    <text x="869" y="251" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="10">Air-Gapped Verified</text>
-  </g>
+<rect x="222" y="129" width="166" height="50" rx="7" fill="#ffffff" stroke="#d1d9e0"/>
+<g class="off" style="animation:n2_p 6.4s linear infinite"><circle cx="241" cy="154" r="6.25" fill="none" stroke="#8c959f" stroke-width="1.5"/></g>
+<g class="off" style="animation:n2_r 6.4s linear infinite"><circle class="spin" cx="241" cy="154" r="6" fill="none" stroke="#8250df" stroke-width="2" stroke-dasharray="26 12" stroke-linecap="round"/></g>
+<g style="animation:n2_d 6.4s linear infinite"><circle cx="241" cy="154" r="7" fill="#1a7f37"/><path d="M237.8 154.1l2.1 2.1 4.3-4.3" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="257" y="150" class="n">2. Redeem Key</text>
+<text x="257" y="166" class="m">Tier · date-fns Expiry</text>
+
+<rect x="442" y="61" width="176" height="50" rx="7" fill="#ffffff" stroke="#d1d9e0"/>
+<g class="off" style="animation:n3a_p 6.4s linear infinite"><circle cx="461" cy="86" r="6.25" fill="none" stroke="#8c959f" stroke-width="1.5"/></g>
+<g class="off" style="animation:n3a_r 6.4s linear infinite"><circle class="spin" cx="461" cy="86" r="6" fill="none" stroke="#0969da" stroke-width="2" stroke-dasharray="26 12" stroke-linecap="round"/></g>
+<g style="animation:n3a_d 6.4s linear infinite"><circle cx="461" cy="86" r="7" fill="#1a7f37"/><path d="M457.8 86.1l2.1 2.1 4.3-4.3" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="477" y="82" class="n">3a. Single HWID</text>
+<text x="477" y="98" class="m">Machine · Cooldown</text>
+
+<rect x="442" y="129" width="176" height="50" rx="7" fill="#ffffff" stroke="#d1d9e0"/>
+<g class="off" style="animation:n3b_p 6.4s linear infinite"><circle cx="461" cy="154" r="6.25" fill="none" stroke="#8c959f" stroke-width="1.5"/></g>
+<g class="off" style="animation:n3b_r 6.4s linear infinite"><circle class="spin" cx="461" cy="154" r="6" fill="none" stroke="#1a7f37" stroke-width="2" stroke-dasharray="26 12" stroke-linecap="round"/></g>
+<g style="animation:n3b_d 6.4s linear infinite"><circle cx="461" cy="154" r="7" fill="#1a7f37"/><path d="M457.8 154.1l2.1 2.1 4.3-4.3" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="477" y="150" class="n">3b. Floating N-Seats</text>
+<text x="477" y="166" class="m">Multi-Device Slots</text>
+
+<rect x="442" y="197" width="176" height="50" rx="7" fill="#ffffff" stroke="#d1d9e0"/>
+<g class="off" style="animation:n3c_p 6.4s linear infinite"><circle cx="461" cy="222" r="6.25" fill="none" stroke="#8c959f" stroke-width="1.5"/></g>
+<g class="off" style="animation:n3c_r 6.4s linear infinite"><circle class="spin" cx="461" cy="222" r="6" fill="none" stroke="#8250df" stroke-width="2" stroke-dasharray="26 12" stroke-linecap="round"/></g>
+<g style="animation:n3c_d 6.4s linear infinite"><circle cx="461" cy="222" r="7" fill="#1a7f37"/><path d="M457.8 222.1l2.1 2.1 4.3-4.3" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="477" y="218" class="n">3c. Offline .lic</text>
+<text x="477" y="234" class="m">Ed25519 · Grace Window</text>
+
+<rect x="672" y="129" width="170" height="50" rx="7" fill="#ffffff" stroke="#d1d9e0"/>
+<g class="off" style="animation:n4_p 6.4s linear infinite"><circle cx="691" cy="154" r="6.25" fill="none" stroke="#8c959f" stroke-width="1.5"/></g>
+<g class="off" style="animation:n4_r 6.4s linear infinite"><circle class="spin" cx="691" cy="154" r="6" fill="none" stroke="#1a7f37" stroke-width="2" stroke-dasharray="26 12" stroke-linecap="round"/></g>
+<g style="animation:n4_d 6.4s linear infinite"><circle cx="691" cy="154" r="7" fill="#1a7f37"/><path d="M687.8 154.1l2.1 2.1 4.3-4.3" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="707" y="150" class="n">4. Live Heartbeat</text>
+<text x="707" y="166" class="m">/check · Kill-Switch</text>
 </svg>
