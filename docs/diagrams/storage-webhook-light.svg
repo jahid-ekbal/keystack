@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" fill="none">
+  <style>
+    @keyframes wStep1 { 0%, 49% { stroke: #586F0A; } 50%, 100% { stroke: #D2DAC2; } }
+    @keyframes wStep2 { 0%, 49% { stroke: #D2DAC2; } 50%, 99% { stroke: #C47506; } 100% { stroke: #D2DAC2; } }
+    @keyframes wDash { to { stroke-dashoffset: -32; } }
+    .laneA { animation: wStep1 5s infinite; }
+    .laneB { animation: wStep2 5s infinite; }
+    .wire { stroke-dasharray: 8 8; animation: wDash 1s linear infinite; }
+  </style>
+  <rect width="1000" height="320" rx="20" fill="#F7F8F3" stroke="#C47506" stroke-opacity="0.22" stroke-width="1.5" />
+  <text x="32" y="38" fill="#A66104" font-family="ui-monospace, monospace" font-size="12" font-weight="700" letter-spacing="1.6">PIPELINE 04 / PRIVATE BACKBLAZE B2 VAULT &amp; SSRF-GUARDED WEBHOOK RELAY</text>
+
+  <!-- Lane 1: Private Backblaze B2 Delivery -->
+  <g class="laneA">
+    <rect x="24" y="64" width="464" height="228" rx="16" fill="#FFFFFF" stroke-width="2" />
+    <text x="44" y="94" fill="#475A08" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Private Object Vault (Backblaze B2)</text>
+    <text x="44" y="116" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Direct S3 Presigned Uploads + Tier-Locked Delivery</text>
+
+    <rect x="44" y="136" width="128" height="72" rx="10" fill="#EEF2E5" stroke="#586F0A" stroke-opacity="0.35" />
+    <text x="108" y="160" text-anchor="middle" fill="#111509" font-family="ui-monospace, monospace" font-size="11" font-weight="700">1. Presign</text>
+    <text x="108" y="180" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">PUT S3 (300s)</text>
+    <text x="108" y="196" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">Sharp Avatars</text>
+
+    <line x1="172" y1="172" x2="196" y2="172" stroke="#586F0A" stroke-width="2" class="wire" />
+
+    <rect x="196" y="136" width="128" height="72" rx="10" fill="#EEF2E5" stroke="#586F0A" stroke-opacity="0.35" />
+    <text x="260" y="160" text-anchor="middle" fill="#111509" font-family="ui-monospace, monospace" font-size="11" font-weight="700">2. Tier Check</text>
+    <text x="260" y="180" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">POST /1.3/file</text>
+    <text x="260" y="196" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">Sub Level Lock</text>
+
+    <line x1="324" y1="172" x2="348" y2="172" stroke="#586F0A" stroke-width="2" class="wire" />
+
+    <rect x="348" y="136" width="120" height="72" rx="10" fill="#EEF2E5" stroke="#15803D" stroke-opacity="0.45" />
+    <text x="408" y="160" text-anchor="middle" fill="#15803D" font-family="ui-monospace, monospace" font-size="11" font-weight="700">3. Signed GET</text>
+    <text x="408" y="180" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">120s URL TTL</text>
+    <text x="408" y="196" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">Zero Leak Bucket</text>
+
+    <rect x="44" y="226" width="424" height="44" rx="10" fill="#E5ECD4" />
+    <text x="256" y="252" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="11">S3 Private Bucket + Avatar Proxy (/api/storage/avatar/[uid])</text>
+  </g>
+
+  <!-- Lane 2: SSRF-Guarded Webhooks & Proxy -->
+  <g class="laneB">
+    <rect x="512" y="64" width="464" height="228" rx="16" fill="#FFFFFF" stroke-width="2" />
+    <text x="532" y="94" fill="#A66104" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Webhook Proxy &amp; SSRF Guard</text>
+    <text x="532" y="116" fill="#5C6648" font-family="ui-monospace, monospace" font-size="11">Encrypted Secrets (AES-256-GCM) + Pinned DNS Egress</text>
+
+    <rect x="532" y="136" width="128" height="72" rx="10" fill="#EEF2E5" stroke="#C47506" stroke-opacity="0.35" />
+    <text x="596" y="160" text-anchor="middle" fill="#111509" font-family="ui-monospace, monospace" font-size="11" font-weight="700">1. HMAC Sign</text>
+    <text x="596" y="180" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">X-KeyStack-Sig</text>
+    <text x="596" y="196" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">Decrypt Target</text>
+
+    <line x1="660" y1="172" x2="684" y2="172" stroke="#C47506" stroke-width="2" class="wire" />
+
+    <rect x="684" y="136" width="128" height="72" rx="10" fill="#EEF2E5" stroke="#C47506" stroke-opacity="0.35" />
+    <text x="748" y="160" text-anchor="middle" fill="#111509" font-family="ui-monospace, monospace" font-size="11" font-weight="700">2. SSRF Block</text>
+    <text x="748" y="180" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">Deny Private IP</text>
+    <text x="748" y="196" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">Deny Loopback</text>
+
+    <line x1="812" y1="172" x2="836" y2="172" stroke="#C47506" stroke-width="2" class="wire" />
+
+    <rect x="836" y="136" width="120" height="72" rx="10" fill="#EEF2E5" stroke="#586F0A" stroke-opacity="0.45" />
+    <text x="896" y="160" text-anchor="middle" fill="#475A08" font-family="ui-monospace, monospace" font-size="11" font-weight="700">3. Delivery</text>
+    <text x="896" y="180" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">Auto Retries</text>
+    <text x="896" y="196" text-anchor="middle" fill="#5C6648" font-family="ui-monospace, monospace" font-size="10">Status Logged</text>
+
+    <rect x="532" y="226" width="424" height="44" rx="10" fill="#E5ECD4" />
+    <text x="744" y="252" text-anchor="middle" fill="#A66104" font-family="ui-monospace, monospace" font-size="11">Hidden Discord / API Endpoints Never Exposed in Binary</text>
+  </g>
+</svg>
