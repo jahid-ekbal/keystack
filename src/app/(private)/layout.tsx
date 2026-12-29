@@ -2,6 +2,7 @@ import type { LayoutProps } from "@/lib/types";
 import { SidebarInset, SidebarProvider } from "@/components/shadcnui/sidebar";
 import { DashboardSidebar } from "@/components/Layout/DashboardSidebar";
 import { DashboardTopbar } from "@/components/Layout/DashboardTopbar";
+import { MobileBottomNav } from "@/components/Layout/MobileBottomNav";
 import { requireSession } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
@@ -28,9 +29,10 @@ const PrivateLayout = async ({ children }: LayoutProps) => {
       />
       <SidebarInset className="flex min-h-dvh w-full min-w-0 flex-1 flex-col">
         <DashboardTopbar role={role} />
-        <div className="flex w-full min-w-0 flex-1 flex-col p-4 sm:p-6">
+        <div className="flex w-full min-w-0 flex-1 flex-col p-4 pb-24 sm:p-6 md:pb-6">
           {children}
         </div>
+        <MobileBottomNav role={role} />
       </SidebarInset>
     </SidebarProvider>
   );

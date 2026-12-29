@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import { Activity, FileArchive, KeyRound, ShieldCheck, Users } from "lucide-react";
-import { NumberTicker } from "@/components/magicui/number-ticker";
 import { Badge } from "@/components/shadcnui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shadcnui/card";
 import { CopyButton } from "@/components/shared/CopyButton";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { SecretField } from "@/components/shared/SecretField";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { VireoStatCard } from "@/components/shared/VireoStatCard";
 import { requireAppAccess } from "@/lib/auth/guards";
 import { decryptSecret } from "@/lib/crypto/encryption";
 import prisma from "@/lib/dbClient/prisma";
@@ -53,61 +53,43 @@ const AppOverviewPage = async ({
     <div className="w-full space-y-6">
       <PageHeader
         title={app.name}
-        description={`Version ${app.version} · Owner UID ${app.ownerUid} · Created ${formatDateTime(app.createdAt)}`}
+        description={`Version ${app.version} / Owner UID ${app.ownerUid} / Created ${formatDateTime(app.createdAt)}`}
         badge={<StatusBadge status={app.paused ? "paused" : "active"} />}
         actions={<PauseToggleButton appId={app.id} paused={app.paused} />}
       />
 
       <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-muted-foreground text-xs uppercase">Licenses</CardTitle>
-            <KeyRound className="text-primary size-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="font-heading text-3xl font-bold">
-              <NumberTicker value={licensesCount} />
-            </div>
-            <p className="text-muted-foreground text-xs">{unusedCount} unused</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-muted-foreground text-xs uppercase">End Users</CardTitle>
-            <Users className="text-primary size-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="font-heading text-3xl font-bold">
-              <NumberTicker value={endUsersCount} />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-muted-foreground text-xs uppercase">Active Sessions</CardTitle>
-            <Activity className="text-primary size-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="font-heading text-3xl font-bold">
-              <NumberTicker value={activeSessions} />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-muted-foreground text-xs uppercase">Protected Files</CardTitle>
-            <FileArchive className="text-primary size-4" />
-          </CardHeader>
-          <CardContent>
-            <div className="font-heading text-3xl font-bold">
-              <NumberTicker value={filesCount} />
-            </div>
-          </CardContent>
-        </Card>
+        <VireoStatCard
+          label="Licenses"
+          value={licensesCount}
+          badgeText={`${unusedCount} UNUSED`}
+          icon={KeyRound}
+          beam
+        />
+        <VireoStatCard
+          label="End Users"
+          value={endUsersCount}
+          badgeText="ACCOUNTS"
+          icon={Users}
+          tone="amber"
+        />
+        <VireoStatCard
+          label="Active Sessions"
+          value={activeSessions}
+          badgeText="LIVE"
+          icon={Activity}
+        />
+        <VireoStatCard
+          label="Protected Files"
+          value={filesCount}
+          badgeText="B2 VAULT"
+          icon={FileArchive}
+          tone="amber"
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <Card>
+        <Card className="vireo-glow-card flex h-full flex-col justify-between rounded-2xl">
           <CardHeader>
             <CardTitle className="text-base">API Credentials</CardTitle>
             <CardDescription>
@@ -115,35 +97,29 @@ const AppOverviewPage = async ({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-1">
-              <span className="text-muted-foreground text-xs uppercase">Application Name</span>
-              <div className="border-border bg-muted/40 flex items-center justify-between rounded-lg border px-3 py-2">
-                <code className="font-mono text-xs">{app.name}</code>
-                <CopyButton value={app.name} label="App Name" />
+            {[
+              { label: "Application Name", copyLabel: "App Name", value: app.name },
+              { label: "Owner ID (UID)", copyLabel: "Owner ID", value: app.ownerUid },
+              { label: "API Endpoint", copyLabel: "API Endpoint", value: apiEndpoint },
+            ].map((item) => (
+              <div key={item.label} className="space-y-1">
+                <span className="text-muted-foreground text-xs uppercase">
+                  {item.label}
+                </span>
+                <div className="border-border bg-background/60 flex items-center justify-between rounded-xl border px-3 py-2">
+                  <code className="truncate font-mono text-xs">{item.value}</code>
+                  <CopyButton value={item.value} label={item.copyLabel} />
+                </div>
               </div>
-            </div>
-            <div className="space-y-1">
-              <span className="text-muted-foreground text-xs uppercase">Owner ID (UID)</span>
-              <div className="border-border bg-muted/40 flex items-center justify-between rounded-lg border px-3 py-2">
-                <code className="font-mono text-xs">{app.ownerUid}</code>
-                <CopyButton value={app.ownerUid} label="Owner ID" />
-              </div>
-            </div>
+            ))}
             <div className="space-y-1">
               <span className="text-muted-foreground text-xs uppercase">Secret Key</span>
               <SecretField value={plainSecret} label="Secret Key" />
             </div>
-            <div className="space-y-1">
-              <span className="text-muted-foreground text-xs uppercase">API Endpoint</span>
-              <div className="border-border bg-muted/40 flex items-center justify-between rounded-lg border px-3 py-2">
-                <code className="font-mono text-xs">{apiEndpoint}</code>
-                <CopyButton value={apiEndpoint} label="API Endpoint" />
-              </div>
-            </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="vireo-glow-amber flex h-full flex-col justify-between rounded-2xl">
           <CardHeader>
             <CardTitle className="text-base">Security & Optional Modules</CardTitle>
             <CardDescription>
@@ -154,11 +130,11 @@ const AppOverviewPage = async ({
             {modules.map((m) => (
               <div
                 key={m.label}
-                className="border-border flex items-center justify-between rounded-lg border px-3.5 py-2.5"
+                className="border-border bg-background/50 flex items-center justify-between rounded-xl border px-3.5 py-2.5"
               >
                 <div className="flex items-center gap-2">
                   <ShieldCheck
-                    className={`size-4 ${m.enabled ? "text-emerald-500" : "text-muted-foreground"}`}
+                    className={`size-4 ${m.enabled ? "text-primary" : "text-muted-foreground"}`}
                   />
                   <span className="text-sm">{m.label}</span>
                 </div>

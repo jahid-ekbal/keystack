@@ -1,14 +1,14 @@
 import { subDays, format, startOfDay } from "date-fns";
 import Link from "next/link";
-import { Activity, AppWindow, KeyRound, Users } from "lucide-react";
-import { BorderBeam } from "@/components/magicui/border-beam";
-import { NumberTicker } from "@/components/magicui/number-ticker";
+import { Activity, AppWindow, ArrowUpRight, KeyRound, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/shadcnui/card";
 import { CreateAppButton } from "@/components/shared/CreateAppButton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { VireoStatCard } from "@/components/shared/VireoStatCard";
 import { ActivityChart } from "@/components/features/dashboard/ActivityChart";
+import { LicenseDonutRing } from "@/components/features/dashboard/LicenseDonutRing";
 import { requireSession } from "@/lib/auth/guards";
 import prisma from "@/lib/dbClient/prisma";
 import { formatRelative } from "@/lib/utils/formatDate";
@@ -38,7 +38,15 @@ const DashboardPage = async () => {
   const appIds = apps.map((a) => a.id);
   const since = startOfDay(subDays(new Date(), 6));
 
-  const [activeSessions, recentLogs, logs7d] = appIds.length
+  const [
+    activeSessions,
+    recentLogs,
+    logs7d,
+    unusedLicenses,
+    usedLicenses,
+    pausedLicenses,
+    expiredLicenses,
+  ] = appIds.length
     ? await Promise.all([
         prisma.appSession.count({
           where: { appId: { in: appIds }, expiresAt: { gt: new Date() } },
@@ -53,8 +61,12 @@ const DashboardPage = async () => {
           where: { appId: { in: appIds }, createdAt: { gte: since } },
           select: { createdAt: true },
         }),
+        prisma.license.count({ where: { appId: { in: appIds }, status: "unused" } }),
+        prisma.license.count({ where: { appId: { in: appIds }, status: "used" } }),
+        prisma.license.count({ where: { appId: { in: appIds }, status: "paused" } }),
+        prisma.license.count({ where: { appId: { in: appIds }, status: "expired" } }),
       ])
-    : [0, [], []];
+    : [0, [], [], 0, 0, 0, 0];
 
   const totalLicenses = apps.reduce((sum, a) => sum + a._count.licenses, 0);
   const totalEndUsers = apps.reduce((sum, a) => sum + a._count.endUsers, 0);
@@ -72,38 +84,42 @@ const DashboardPage = async () => {
     count,
   }));
 
-  const stats = [
-    { label: "Applications", value: apps.length, icon: AppWindow },
-    { label: "Total Licenses", value: totalLicenses, icon: KeyRound },
-    { label: "End Users", value: totalEndUsers, icon: Users },
-    { label: "Active Sessions", value: activeSessions, icon: Activity },
-  ];
-
   return (
     <div className="w-full space-y-6">
       <PageHeader
         title={`Welcome, ${session.user.name}`}
         description={`Owner UID: ${uid}. Manage your applications, licenses, and client telemetry.`}
-        actions={apps.length > 0 ? <CreateAppButton /> : undefined}
+        actions={apps.length > 0 ? <CreateAppButton className="hidden md:inline-flex" /> : undefined}
       />
 
       <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat, idx) => (
-          <Card key={stat.label} className="relative overflow-hidden">
-            {idx === 0 && <BorderBeam size={64} duration={10} />}
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-muted-foreground text-xs font-medium uppercase tracking-wider">
-                {stat.label}
-              </CardTitle>
-              <stat.icon className="text-primary size-4" />
-            </CardHeader>
-            <CardContent>
-              <div className="font-heading text-3xl font-bold">
-                <NumberTicker value={stat.value} />
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+        <VireoStatCard
+          label="Applications"
+          value={apps.length}
+          badgeText="ACTIVE"
+          icon={AppWindow}
+          beam
+        />
+        <VireoStatCard
+          label="Total Licenses"
+          value={totalLicenses}
+          badgeText={`${usedLicenses} BOUND`}
+          icon={KeyRound}
+          tone="amber"
+        />
+        <VireoStatCard
+          label="End Users"
+          value={totalEndUsers}
+          badgeText="HWID"
+          icon={Users}
+        />
+        <VireoStatCard
+          label="Active Sessions"
+          value={activeSessions}
+          badgeText="LIVE"
+          icon={Activity}
+          tone="amber"
+        />
       </div>
 
       {apps.length === 0 ? (
@@ -122,59 +138,93 @@ const DashboardPage = async () => {
             label="Events"
           />
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Recent Events</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {recentLogs.length === 0 ? (
-                <p className="text-muted-foreground text-sm">
-                  No API events recorded yet.
-                </p>
-              ) : (
-                recentLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="border-border flex items-center justify-between gap-2 border-b pb-2.5 last:border-0 last:pb-0"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-mono text-xs font-medium">
-                        {log.event}
-                      </p>
-                      <p className="text-muted-foreground truncate text-[11px]">
-                        {log.app.name} · {log.ip || "local"}
-                      </p>
+          <div className="space-y-6">
+            <LicenseDonutRing
+              title="License Allocation"
+              description="Current key states across your applications."
+              centerValue={totalLicenses}
+              centerLabel="Keys"
+              segments={[
+                { label: "Bound / Used", count: usedLicenses, color: "#D4EF65" },
+                { label: "Unused", count: unusedLicenses, color: "#91A83B" },
+                { label: "Paused", count: pausedLicenses, color: "#F5B83D" },
+                { label: "Expired", count: expiredLicenses, color: "#434E33" },
+              ]}
+            />
+
+            <Card className="rounded-2xl">
+              <CardHeader>
+                <CardTitle className="text-base">Recent Events</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {recentLogs.length === 0 ? (
+                  <p className="text-muted-foreground text-sm">
+                    No API events recorded yet.
+                  </p>
+                ) : (
+                  recentLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="border-border flex items-center justify-between gap-2 border-b pb-2.5 last:border-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-mono text-xs font-medium">
+                          {log.event}
+                        </p>
+                        <p className="text-muted-foreground truncate text-[11px]">
+                          {log.app.name} / {log.ip || "local"}
+                        </p>
+                      </div>
+                      <span className="text-muted-foreground shrink-0 text-[11px]">
+                        {formatRelative(log.createdAt)}
+                      </span>
                     </div>
-                    <span className="text-muted-foreground shrink-0 text-[11px]">
-                      {formatRelative(log.createdAt)}
-                    </span>
-                  </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       )}
 
       {apps.length > 0 && (
-        <Card>
+        <Card className="rounded-2xl">
           <CardHeader>
-            <CardTitle className="text-base">Your Applications</CardTitle>
+            <CardTitle className="text-base">Your Application Assets</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {apps.slice(0, 6).map((app) => (
+          <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {apps.slice(0, 8).map((app, idx) => (
               <Link
                 key={app.id}
                 href={`/apps/${app.id}` as never}
-                className="border-border hover:border-primary/40 bg-muted/20 flex items-center justify-between rounded-xl border p-4 transition-colors"
+                data-cursor="lock"
+                className={`border-border hover:border-primary/45 bg-background/60 flex h-full flex-col justify-between gap-5 rounded-2xl border p-5 transition-all ${
+                  idx % 2 === 1 ? "vireo-glow-amber" : "vireo-glow-card"
+                }`}
               >
-                <div className="min-w-0 space-y-1">
-                  <p className="truncate font-medium">{app.name}</p>
-                  <p className="text-muted-foreground font-mono text-xs">
-                    v{app.version} · {app._count.licenses} keys · {app._count.endUsers} users
-                  </p>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="font-heading truncate text-base font-bold">
+                      {app.name}
+                    </p>
+                    <p className="text-muted-foreground font-mono text-[11px]">
+                      v{app.version}
+                    </p>
+                  </div>
+                  <StatusBadge status={app.paused ? "paused" : "active"} />
                 </div>
-                <StatusBadge status={app.paused ? "paused" : "active"} />
+
+                <div className="flex items-end justify-between">
+                  <div>
+                    <div className="font-heading text-2xl font-bold tabular-nums">
+                      {app._count.licenses}
+                    </div>
+                    <p className="text-muted-foreground font-mono text-[10px] uppercase">
+                      {app._count.endUsers} users
+                    </p>
+                  </div>
+                  <ArrowUpRight className="text-primary size-4" />
+                </div>
               </Link>
             ))}
           </CardContent>

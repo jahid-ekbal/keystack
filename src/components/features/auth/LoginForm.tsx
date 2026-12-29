@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fingerprint, KeyRound, Loader2, ShieldCheck } from "lucide-react";
+import { Fingerprint, ShieldCheck } from "lucide-react";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { Button } from "@/components/shadcnui/button";
 import {
@@ -18,6 +18,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/shadcnui/field";
 import { Input } from "@/components/shadcnui/input";
 import { toast } from "@/components/shadcnui/toast";
+import { BrandMark } from "@/components/shared/BrandMark";
 import { authClient, signIn } from "@/lib/auth/auth-client";
 import { loginSchema, type LoginInput } from "@/lib/zodSchema";
 
@@ -162,7 +163,7 @@ export const LoginForm = () => {
 
   if (requiresTwoFactor) {
     return (
-      <Card className="border-border bg-card relative w-full max-w-md overflow-hidden">
+      <Card className="vireo-glow-card border-border bg-card/90 relative w-full max-w-md overflow-hidden rounded-2xl backdrop-blur-xl">
         <BorderBeam size={80} duration={8} />
         <CardHeader className="text-center">
           <div className="bg-primary/10 text-primary mx-auto mb-2 flex size-11 items-center justify-center rounded-xl">
@@ -188,11 +189,11 @@ export const LoginForm = () => {
           <Button
             type="button"
             className="w-full"
-            disabled={verifying2fa}
+            loading={verifying2fa}
+            loadingText="Verifying..."
             onClick={handleVerifyTotp}
           >
-            {verifying2fa && <Loader2 className="size-4 animate-spin" />}
-            <span>Verify & Continue</span>
+            Verify & Continue
           </Button>
           <Button
             type="button"
@@ -209,13 +210,13 @@ export const LoginForm = () => {
   }
 
   return (
-    <Card className="border-border bg-card relative w-full max-w-md overflow-hidden">
+    <Card className="vireo-glow-card border-border bg-card/90 relative w-full max-w-md overflow-hidden rounded-2xl shadow-2xl backdrop-blur-xl">
       <BorderBeam size={90} duration={9} />
       <CardHeader className="text-center">
-        <div className="bg-primary/10 text-primary mx-auto mb-2 flex size-11 items-center justify-center rounded-xl">
-          <KeyRound className="size-5" />
+        <div className="mx-auto mb-2 flex justify-center">
+          <BrandMark size="lg" />
         </div>
-        <CardTitle className="font-heading text-xl">Sign in to KeyStack</CardTitle>
+        <CardTitle className="font-heading text-xl font-bold">Sign in to KeyStack</CardTitle>
         <CardDescription>
           Use your email or username, or sign in with a passkey.
         </CardDescription>
@@ -259,9 +260,13 @@ export const LoginForm = () => {
             )}
           />
 
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-            <span>Sign In</span>
+          <Button
+            type="submit"
+            className="w-full"
+            loading={isSubmitting}
+            loadingText="Authenticating"
+          >
+            Sign In
           </Button>
         </form>
 
@@ -275,14 +280,11 @@ export const LoginForm = () => {
           type="button"
           variant="outline"
           className="w-full"
-          disabled={passkeyLoading}
+          loading={passkeyLoading}
+          loadingText="Verifying Passkey"
           onClick={handlePasskeySignIn}
         >
-          {passkeyLoading ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <Fingerprint className="size-4" />
-          )}
+          <Fingerprint className="size-4" />
           <span>Sign in with Passkey</span>
         </Button>
 

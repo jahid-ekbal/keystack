@@ -35,7 +35,7 @@ const AppsListPage = async () => {
       <PageHeader
         title="Applications"
         description="Manage your software licensing applications, credentials, and enabled security modules."
-        actions={<CreateAppButton />}
+        actions={<CreateAppButton className="hidden md:inline-flex" />}
       />
 
       {apps.length === 0 ? (
@@ -47,7 +47,7 @@ const AppsListPage = async () => {
         />
       ) : (
         <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {apps.map((app) => {
+          {apps.map((app, idx) => {
             const toggles = [
               app.ed25519Enabled && "Ed25519",
               app.offlineLicEnabled && "Offline .lic",
@@ -58,13 +58,18 @@ const AppsListPage = async () => {
             ].filter(Boolean) as string[];
 
             return (
-              <Card key={app.id} className="flex flex-col justify-between">
+              <Card
+                key={app.id}
+                className={`flex h-full flex-col justify-between rounded-2xl transition-colors hover:border-primary/40 ${
+                  idx % 2 === 1 ? "vireo-glow-amber" : "vireo-glow-card"
+                }`}
+              >
                 <CardHeader className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <CardTitle className="truncate text-lg">{app.name}</CardTitle>
                       <CardDescription className="font-mono text-xs">
-                        v{app.version} · Owner {app.ownerUid}
+                        v{app.version} / Owner {app.ownerUid}
                       </CardDescription>
                     </div>
                     <StatusBadge status={app.paused ? "paused" : "active"} />
@@ -73,11 +78,11 @@ const AppsListPage = async () => {
                 <CardContent className="space-y-4">
                   <div className="text-muted-foreground grid grid-cols-2 gap-2 text-xs">
                     <div className="flex items-center gap-1.5">
-                      <KeyRound className="size-3.5" />
+                      <KeyRound className="text-primary size-3.5" />
                       <span>{app._count.licenses} licenses</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <Users className="size-3.5" />
+                      <Users className="text-primary size-3.5" />
                       <span>{app._count.endUsers} users</span>
                     </div>
                   </div>
@@ -89,7 +94,7 @@ const AppsListPage = async () => {
                     ) : (
                       toggles.map((t) => (
                         <Badge key={t} variant="secondary" className="text-[11px]">
-                          <ShieldCheck className="mr-1 size-3" />
+                          <ShieldCheck className="text-primary mr-1 size-3" />
                           {t}
                         </Badge>
                       ))
@@ -101,6 +106,7 @@ const AppsListPage = async () => {
                     </span>
                     <Link
                       href={`/apps/${app.id}` as never}
+                      data-cursor="lock"
                       className={buttonVariants({ variant: "secondary", size: "sm" })}
                     >
                       <span>Manage</span>

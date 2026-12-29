@@ -20,8 +20,11 @@ Running record of UI element names, routes, form shapes, and flow gotchas discov
 
 ## UI element names
 
-- `banner public-header`: brand link `KeyStack`, `API Docs` (`Docs` on mobile), `button Toggle theme`, `Login`/`Get Started` (or `Open Console` / `Console` when signed in).
+- `banner public-header`: brand link `KeyStack` using `BrandMark`, `API Docs` (`Docs` on mobile), custom sky/night SVG pill `button[aria-label="Toggle theme"]` (`ThemeToggle`), `Login` / `Get Started` (or `Open Console` / `Console` when signed in).
 - Login form: `input#identifier`, `input#password`, `button[type=submit]`, `Sign in with Passkey`.
+- Private mobile navigation: floating `nav[aria-label="Mobile quick navigation"]` (`Home`, `Apps`, raised circular `+` link to `/apps/new`, `Admin` or `Profile`, `Security`) visible below `md` breakpoint while desktop retains `DashboardSidebar`.
+- Landing sections: `SolarGlobeCanvas` particle sphere hero + `How KeyStack Operates` 3-step timeline dock, `Marquee` SDK runtime matrix, `AxonTopologyStage` interactive 3D isometric module inspector (`Auth Core`, `Ed25519 Vault`, `Private B2 Vault`, `Edge Kill-Switch`, `Webhook Relay`), and Vireo glow `BentoCard` grid.
+- Dashboard/Admin telemetry: `VireoStatCard` KPI grid, `ActivityChart` area chart with `3D` / `5D` / `7D` timeframe selector pills, and `LicenseDonutRing` allocation chart.
 - Dashboard/Admin sidebar: `Workspace` (`Dashboard`, `Applications`), contextual app links when inside `/apps/[appId]/*`, `Admin Panel` (admin only: `Overview`, `Users`, `All Apps`, `Audit Logs`, `Instance Settings`), `Account` (`Profile`, `Security`), footer sign out button (`aria-label="Sign out"`).
 - Topbar: `Toggle sidebar`, route-aware section label, role badge (`Admin` or `User`), `button[aria-label="Toggle theme"]`.
 - Dialog modals: Admin `Reset Password` and `Ban`, End-User `Reset Pass` use shadcn `Dialog` instead of `window.prompt`.
@@ -44,3 +47,6 @@ Running record of UI element names, routes, form shapes, and flow gotchas discov
 - In `NumberTicker`, defaulting `startValue` to `value` prevents `0` or mid-animation flicker on instant route screenshots right after login redirects.
 - Backblaze B2 bucket (`keystack`) is Private, so avatars are served via `/api/storage/avatar/[uid]` instead of `S3_PUBLIC_URL`, and direct file uploads require CORS rules allowing `s3_put`, `s3_get`, `s3_head`.
 - `next dev` rewrites the `nextjs-agent-rules` block at the top of `AGENTS.md`. Keep it committed with working changes.
+- Theme-aware WebGL and SVG image components (`SolarGlobeCanvas`, `AxonTopologyStage`, `ThemedVaultBackdrop`) must gate client-only `resolvedTheme` switches behind `useHydrated()` (`src/hooks/useHydrated.ts`) so SSR HTML and initial client hydration always match with zero hydration errors.
+- React 19 StrictMode runs `useEffect` twice in dev: session-gated preloaders (`CipherBootLoader`) must write `sessionStorage` only upon completion rather than at effect setup time.
+- Global `overflow-x: clip; max-width: 100%;` on `html` and `body` keeps `Marquee` tracks from triggering horizontal scrollbars on `390x844` mobile viewports.

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <radialGradient id="ks-scan-gold-light" cx="50%" cy="50%" r="50%">
+      <stop offset="60%" stop-color="#586F0A" stop-opacity="0" />
+      <stop offset="88%" stop-color="#586F0A" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#586F0A" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <circle cx="64" cy="64" r="56" fill="url(#ks-scan-gold-light)" />
+  <circle cx="64" cy="64" r="56" stroke="#586F0A" stroke-opacity="0.48" stroke-width="1" />
+  <circle cx="64" cy="64" r="40" stroke="#C47506" stroke-opacity="0.42" stroke-width="1" stroke-dasharray="4 4" />
+  <circle cx="64" cy="64" r="24" stroke="#586F0A" stroke-opacity="0.3" stroke-width="1" />
+  <path d="M64 8V20M64 108V120M8 64H20M108 64H120" stroke="#586F0A" stroke-opacity="0.8" stroke-width="1.5" />
+</svg>

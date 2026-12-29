@@ -36,6 +36,7 @@ import {
 } from "@/components/shadcnui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shadcnui/avatar";
 import { Button } from "@/components/shadcnui/button";
+import { BrandMark } from "@/components/shared/BrandMark";
 import { signOut } from "@/lib/auth/auth-client";
 import { getInitials } from "@/lib/utils";
 import { useAppStore } from "@/stores/useAppStore";
@@ -112,12 +113,10 @@ export const DashboardSidebar = ({ user }: DashboardSidebarProps) => {
     <Sidebar collapsible="icon" className="border-sidebar-border border-r">
       <SidebarHeader className="border-sidebar-border border-b px-3 py-3">
         <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
-          <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
-            <KeyRound className="size-4" />
-          </div>
+          <BrandMark size="md" />
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <p className="font-heading truncate text-sm font-semibold leading-tight">
-              KeyStack
+            <p className="font-heading truncate text-sm font-bold leading-tight">
+              Key<span className="text-primary">Stack</span>
             </p>
             <p className="text-muted-foreground truncate font-mono text-[11px]">
               UID {user.uid}
@@ -136,6 +135,7 @@ export const DashboardSidebar = ({ user }: DashboardSidebarProps) => {
                   <SidebarMenuButton
                     isActive={isActive(item.href, item.exact)}
                     tooltip={item.label}
+                    className="data-active:border-primary/25 data-active:bg-primary/14 data-active:text-primary rounded-xl border border-transparent"
                     render={<Link href={item.href as never} />}
                   >
                     <item.icon />
@@ -161,6 +161,7 @@ export const DashboardSidebar = ({ user }: DashboardSidebarProps) => {
                       <SidebarMenuButton
                         isActive={isActive(item.href, item.exact)}
                         tooltip={item.label}
+                        className="data-active:border-primary/25 data-active:bg-primary/14 data-active:text-primary rounded-xl border border-transparent"
                         render={<Link href={item.href as never} />}
                       >
                         <item.icon />
@@ -186,6 +187,7 @@ export const DashboardSidebar = ({ user }: DashboardSidebarProps) => {
                       <SidebarMenuButton
                         isActive={isActive(item.href, item.exact)}
                         tooltip={item.label}
+                        className="data-active:border-primary/25 data-active:bg-primary/14 data-active:text-primary rounded-xl border border-transparent"
                         render={<Link href={item.href as never} />}
                       >
                         <item.icon />
@@ -209,6 +211,7 @@ export const DashboardSidebar = ({ user }: DashboardSidebarProps) => {
                   <SidebarMenuButton
                     isActive={isActive(item.href)}
                     tooltip={item.label}
+                    className="data-active:border-primary/25 data-active:bg-primary/14 data-active:text-primary rounded-xl border border-transparent"
                     render={<Link href={item.href as never} />}
                   >
                     <item.icon />
@@ -223,9 +226,9 @@ export const DashboardSidebar = ({ user }: DashboardSidebarProps) => {
 
       <SidebarFooter className="border-sidebar-border border-t p-3">
         <div className="flex items-center gap-2.5 group-data-[collapsible=icon]:justify-center">
-          <Avatar className="size-8 shrink-0">
+          <Avatar className="border-primary/30 size-8 shrink-0 border">
             {user.image && <AvatarImage src={user.image} alt={user.name} />}
-            <AvatarFallback className="bg-primary/15 text-primary text-xs font-medium">
+            <AvatarFallback className="bg-primary/15 text-primary text-xs font-semibold">
               {getInitials(user.name)}
             </AvatarFallback>
           </Avatar>

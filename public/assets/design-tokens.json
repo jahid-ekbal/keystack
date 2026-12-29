@@ -1,0 +1,75 @@
+{
+  "$schema": "https://keystack.local/schemas/design-tokens-v2.json",
+  "themeName": "Vireo Axon Solar",
+  "version": "2.1.0",
+  "references": {
+    "axon3d": "https://www.figma.com/community/file/1707456198884894513/axon-3d-diagram-kit-free-sample",
+    "vireoWallet": "https://www.figma.com/community/file/1698023568613268999/vireo-crypto-wallet-ui-kit-free-sample",
+    "cryptoBotGlobe": "https://www.figma.com/community/file/1675748222330945628/crypto-ai-trading-bot-landing-page-ui-kit"
+  },
+  "typography": {
+    "display": {
+      "family": "Urbanist",
+      "googleFont": "Urbanist",
+      "cssVar": "--font-heading",
+      "weights": [500, 600, 700, 800],
+      "tracking": "-0.03em"
+    },
+    "sans": {
+      "family": "Plus Jakarta Sans",
+      "googleFont": "Plus_Jakarta_Sans",
+      "cssVar": "--font-sans",
+      "weights": [400, 500, 600, 700]
+    },
+    "mono": {
+      "family": "IBM Plex Mono",
+      "googleFont": "IBM_Plex_Mono",
+      "cssVar": "--font-geist-mono",
+      "weights": [400, 500, 600]
+    }
+  },
+  "colors": {
+    "dark": {
+      "background": "#070806",
+      "card": "#0F120C",
+      "cardRaised": "#161A11",
+      "popover": "#12150E",
+      "primary": "#D4EF65",
+      "primaryForeground": "#0A0D04",
+      "secondary": "#1A1E14",
+      "secondaryForeground": "#EDF4D3",
+      "amber": "#F5B83D",
+      "amberFlame": "#FF7A2F",
+      "emerald": "#3DDC84",
+      "destructive": "#FF5B5B",
+      "border": "rgba(212, 239, 101, 0.13)",
+      "glowRadial": "rgba(212, 239, 101, 0.24)",
+      "sidebar": "#0A0C08"
+    },
+    "light": {
+      "background": "#F7F8F3",
+      "card": "#FFFFFF",
+      "cardRaised": "#F0F3E8",
+      "popover": "#FFFFFF",
+      "primary": "#586F0A",
+      "primaryForeground": "#FAFCF2",
+      "secondary": "#EAEFE0",
+      "secondaryForeground": "#171D08",
+      "amber": "#B87200",
+      "emerald": "#15803D",
+      "destructive": "#D13434",
+      "border": "rgba(26, 36, 8, 0.12)",
+      "glowRadial": "rgba(130, 168, 22, 0.16)",
+      "sidebar": "#EEF2E4"
+    }
+  },
+  "motion": {
+    "easeOut": "cubic-bezier(0.23, 1, 0.32, 1)",
+    "easeInOut": "cubic-bezier(0.77, 0, 0.175, 1)",
+    "easeDrawer": "cubic-bezier(0.32, 0.72, 0, 1)",
+    "spring": {
+      "cursorDot": { "stiffness": 920, "damping": 38, "mass": 0.4 },
+      "cursorRing": { "stiffness": 280, "damping": 24, "mass": 0.8 }
+    }
+  }
+}

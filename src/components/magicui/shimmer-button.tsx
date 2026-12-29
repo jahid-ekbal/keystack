@@ -12,11 +12,11 @@ interface ShimmerButtonProps extends ComponentPropsWithoutRef<"button"> {
 }
 
 export const ShimmerButton = ({
-  shimmerColor = "#ffffff",
+  shimmerColor = "#D4EF65",
   shimmerSize = "0.08em",
   shimmerDuration = "2.8s",
-  borderRadius = "10px",
-  background = "oklch(0.457 0.24 277.023)",
+  borderRadius = "9999px",
+  background = "#12150E",
   className,
   children,
   ...props
@@ -24,6 +24,7 @@ export const ShimmerButton = ({
   return (
     <button
       type="button"
+      data-cursor="lock"
       style={
         {
           "--spread": "90deg",
@@ -35,7 +36,7 @@ export const ShimmerButton = ({
         } as CSSProperties
       }
       className={cn(
-        "group relative z-0 flex cursor-pointer items-center justify-center overflow-hidden [border-radius:var(--radius)] border border-white/15 px-5 py-2.5 text-sm font-medium whitespace-nowrap text-white [background:var(--bg)] transform-gpu transition-transform duration-200 ease-in-out active:translate-y-px",
+        "group relative z-0 flex cursor-pointer items-center justify-center overflow-hidden [border-radius:var(--radius)] border border-primary/40 px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-foreground [background:var(--bg)] transform-gpu transition-transform duration-150 ease-out active:scale-[0.97]",
         className,
       )}
       {...props}
@@ -53,8 +54,8 @@ export const ShimmerButton = ({
       {children}
       <div
         className={cn(
-          "insert-0 absolute size-full rounded-[inherit] shadow-[inset_0_-6px_12px_#ffffff24]",
-          "transform-gpu transition-all duration-300 ease-in-out group-hover:shadow-[inset_0_-4px_12px_#ffffff3f]",
+          "inset-0 absolute size-full rounded-[inherit] shadow-[inset_0_-6px_12px_rgba(212,239,101,0.12)]",
+          "transform-gpu transition-all duration-300 ease-in-out group-hover:shadow-[inset_0_-4px_14px_rgba(212,239,101,0.28)]",
         )}
       />
       <div className="absolute [inset:var(--cut)] -z-20 [border-radius:var(--radius)] [background:var(--bg)]" />

@@ -1,10 +1,10 @@
 import { format, startOfDay, subDays } from "date-fns";
 import { Activity, AppWindow, KeyRound, Users } from "lucide-react";
-import { BorderBeam } from "@/components/magicui/border-beam";
-import { NumberTicker } from "@/components/magicui/number-ticker";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/shadcnui/card";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { VireoStatCard } from "@/components/shared/VireoStatCard";
 import { ActivityChart } from "@/components/features/dashboard/ActivityChart";
+import { LicenseDonutRing } from "@/components/features/dashboard/LicenseDonutRing";
 import { requireAdmin } from "@/lib/auth/guards";
 import prisma from "@/lib/dbClient/prisma";
 import { formatRelative } from "@/lib/utils/formatDate";
@@ -25,6 +25,10 @@ const AdminOverviewPage = async () => {
     appsCount,
     licensesCount,
     activeSessionsCount,
+    unusedCount,
+    usedCount,
+    pausedCount,
+    expiredCount,
     recentLogs,
     logs7d,
   ] = await Promise.all([
@@ -32,6 +36,10 @@ const AdminOverviewPage = async () => {
     prisma.application.count(),
     prisma.license.count(),
     prisma.appSession.count({ where: { expiresAt: { gt: new Date() } } }),
+    prisma.license.count({ where: { status: "unused" } }),
+    prisma.license.count({ where: { status: "used" } }),
+    prisma.license.count({ where: { status: "paused" } }),
+    prisma.license.count({ where: { status: "expired" } }),
     prisma.platformAuditLog.findMany({
       orderBy: { createdAt: "desc" },
       take: 8,
@@ -56,13 +64,6 @@ const AdminOverviewPage = async () => {
     count,
   }));
 
-  const cards = [
-    { label: "Total Users", value: usersCount, icon: Users },
-    { label: "Total Apps", value: appsCount, icon: AppWindow },
-    { label: "Total Licenses", value: licensesCount, icon: KeyRound },
-    { label: "Active Client Sessions", value: activeSessionsCount, icon: Activity },
-  ];
-
   return (
     <div className="w-full space-y-6">
       <PageHeader
@@ -71,22 +72,10 @@ const AdminOverviewPage = async () => {
       />
 
       <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((c, idx) => (
-          <Card key={c.label} className="relative overflow-hidden">
-            {idx === 0 && <BorderBeam size={64} duration={10} />}
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-muted-foreground text-xs uppercase">
-                {c.label}
-              </CardTitle>
-              <c.icon className="text-primary size-4" />
-            </CardHeader>
-            <CardContent>
-              <div className="font-heading text-3xl font-bold">
-                <NumberTicker value={c.value} />
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+        <VireoStatCard label="Total Users" value={usersCount} badgeText="ACCOUNTS" icon={Users} beam />
+        <VireoStatCard label="Total Apps" value={appsCount} badgeText="TENANTS" icon={AppWindow} tone="amber" />
+        <VireoStatCard label="Total Licenses" value={licensesCount} badgeText="GLOBAL" icon={KeyRound} />
+        <VireoStatCard label="Active Sessions" value={activeSessionsCount} badgeText="LIVE" icon={Activity} tone="amber" />
       </div>
 
       <div className="grid w-full grid-cols-1 gap-6 xl:grid-cols-[2fr_1fr]">
@@ -97,33 +86,48 @@ const AdminOverviewPage = async () => {
           label="API Events"
         />
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Recent Admin & Platform Events</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {recentLogs.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No platform events yet.</p>
-            ) : (
-              recentLogs.map((log) => (
-                <div
-                  key={log.id}
-                  className="border-border flex items-center justify-between gap-2 border-b pb-2.5 last:border-0 last:pb-0"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-mono text-xs font-medium">{log.action}</p>
-                    <p className="text-muted-foreground truncate text-[11px]">
-                      {log.actor?.email || "system"}
-                    </p>
+        <div className="space-y-6">
+          <LicenseDonutRing
+            title="Global License State"
+            description="Distribution across all hosted applications."
+            centerValue={licensesCount}
+            centerLabel="Keys"
+            segments={[
+              { label: "Bound / Used", count: usedCount, color: "#D4EF65" },
+              { label: "Unused", count: unusedCount, color: "#91A83B" },
+              { label: "Paused", count: pausedCount, color: "#F5B83D" },
+              { label: "Expired", count: expiredCount, color: "#434E33" },
+            ]}
+          />
+
+          <Card className="rounded-2xl">
+            <CardHeader>
+              <CardTitle className="text-base">Recent Admin & Platform Events</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {recentLogs.length === 0 ? (
+                <p className="text-muted-foreground text-sm">No platform events yet.</p>
+              ) : (
+                recentLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="border-border flex items-center justify-between gap-2 border-b pb-2.5 last:border-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-mono text-xs font-medium">{log.action}</p>
+                      <p className="text-muted-foreground truncate text-[11px]">
+                        {log.actor?.email || "system"}
+                      </p>
+                    </div>
+                    <span className="text-muted-foreground shrink-0 text-[11px]">
+                      {formatRelative(log.createdAt)}
+                    </span>
                   </div>
-                  <span className="text-muted-foreground shrink-0 text-[11px]">
-                    {formatRelative(log.createdAt)}
-                  </span>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
