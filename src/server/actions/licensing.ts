@@ -129,6 +129,20 @@ export const updateLicenseStatusAction = async (
   const access = await getAppAccessOrNull(appId);
   if (!access) return { ok: false as const, error: "Forbidden." };
 
+  const license = await prisma.license.findFirst({
+    where: { id: licenseId, appId },
+    select: { usedByEndUserId: true, expiresAt: true },
+  });
+  if (!license) return { ok: false as const, error: "License not found." };
+
+  // Resuming a paused license must not release a key that is already bound.
+  if (status === "unused" && license.usedByEndUserId) {
+    status =
+      license.expiresAt && license.expiresAt.getTime() <= Date.now() ?
+        "expired"
+      : "used";
+  }
+
   await prisma.license.update({
     where: { id: licenseId, appId },
     data: { status },
@@ -151,7 +165,7 @@ export const purgeUnusedLicensesAction = async (appId: string) => {
   if (!access) return { ok: false as const, error: "Forbidden." };
 
   const res = await prisma.license.deleteMany({
-    where: { appId, status: "unused" },
+    where: { appId, status: "unused", usedByEndUserId: null },
   });
   revalidatePath(`/apps/${appId}/licenses`);
   return { ok: true as const, deleted: res.count };
@@ -221,7 +235,10 @@ export const exportOfflineLicenseAction = async (
       issuedAt: now.toISOString(),
       expiresAt: license.expiresAt?.toISOString() ?? null,
       offlineGraceHours: access.app.offlineGraceHours,
-      offlineValidUntil: addHours(now, access.app.offlineGraceHours).toISOString(),
+      offlineValidUntil: addHours(
+        now,
+        access.app.offlineGraceHours,
+      ).toISOString(),
     },
     privateKeyPem,
   );
@@ -268,7 +285,10 @@ export const createEndUserAction = async (appId: string, raw: unknown) => {
     revalidatePath(`/apps/${appId}/users`);
     return { ok: true as const };
   } catch {
-    return { ok: false as const, error: "Username already exists in this app." };
+    return {
+      ok: false as const,
+      error: "Username already exists in this app.",
+    };
   }
 };
 
@@ -335,7 +355,10 @@ export const resetEndUserPasswordAction = async (
   const access = await getAppAccessOrNull(appId);
   if (!access) return { ok: false as const, error: "Forbidden." };
   if (newPassword.length < 6) {
-    return { ok: false as const, error: "Password must be at least 6 characters." };
+    return {
+      ok: false as const,
+      error: "Password must be at least 6 characters.",
+    };
   }
   const passwordHash = await hashPasswordArgon2(newPassword);
   await prisma.endUser.update({

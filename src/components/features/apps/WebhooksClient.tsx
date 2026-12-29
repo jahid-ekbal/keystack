@@ -7,6 +7,13 @@ import { Button } from "@/components/shadcnui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shadcnui/card";
 import { Checkbox } from "@/components/shadcnui/checkbox";
 import { Input } from "@/components/shadcnui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shadcnui/select";
 import { Switch } from "@/components/shadcnui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcnui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcnui/table";
@@ -20,6 +27,7 @@ import {
   createProxyWebhookAction,
   deleteOutboundWebhookAction,
   deleteProxyWebhookAction,
+  toggleOutboundWebhookAction,
 } from "@/server/actions/security-toolkit";
 
 interface WebhooksClientProps {
@@ -50,6 +58,14 @@ interface WebhooksClientProps {
   }>;
 }
 
+const HTTP_METHODS: Record<"GET" | "POST" | "PUT" | "PATCH" | "DELETE", string> = {
+  POST: "POST",
+  GET: "GET",
+  PUT: "PUT",
+  PATCH: "PATCH",
+  DELETE: "DELETE",
+};
+
 export const WebhooksClient = ({
   appId,
   outboundEnabled,
@@ -61,6 +77,7 @@ export const WebhooksClient = ({
   const [pName, setPName] = useState("");
   const [pUrl, setPUrl] = useState("");
   const [pMethod, setPMethod] = useState<"GET" | "POST" | "PUT" | "PATCH" | "DELETE">("POST");
+  const [pHeadersJson, setPHeadersJson] = useState("");
   const [pAuthOnly, setPAuthOnly] = useState(true);
 
   const [oName, setOName] = useState("");
@@ -92,26 +109,35 @@ export const WebhooksClient = ({
           <CardContent className="space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[180px_110px_1fr_auto]">
               <Input value={pName} onChange={(e) => setPName(e.target.value)} placeholder="discord-alert" className="font-mono" />
-              <select
+              <Select
+                items={HTTP_METHODS}
                 value={pMethod}
-                onChange={(e) => setPMethod(e.target.value as typeof pMethod)}
-                className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                onValueChange={(val) => {
+                  if (val === "GET" || val === "POST" || val === "PUT" || val === "PATCH" || val === "DELETE") {
+                    setPMethod(val);
+                  }
+                }}
               >
-                <option value="POST">POST</option>
-                <option value="GET">GET</option>
-                <option value="PUT">PUT</option>
-                <option value="PATCH">PATCH</option>
-                <option value="DELETE">DELETE</option>
-              </select>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.keys(HTTP_METHODS).map((m) => (
+                    <SelectItem key={m} value={m}>
+                      {m}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <Input value={pUrl} onChange={(e) => setPUrl(e.target.value)} placeholder="https://discord.com/api/webhooks/..." />
               <Button
                 type="button"
-                size="sm"
                 onClick={async () => {
                   const res = await createProxyWebhookAction(appId, {
                     name: pName,
                     url: pUrl,
                     method: pMethod,
+                    defaultHeadersJson: pHeadersJson,
                     authenticatedOnly: pAuthOnly,
                   });
                   if (!res.ok) {
@@ -120,12 +146,20 @@ export const WebhooksClient = ({
                   }
                   setPName("");
                   setPUrl("");
+                  setPHeadersJson("");
+                  toast.add({ title: "Proxy webhook saved" });
                   router.refresh();
                 }}
               >
                 Save
               </Button>
             </div>
+            <Input
+              value={pHeadersJson}
+              onChange={(e) => setPHeadersJson(e.target.value)}
+              placeholder='Optional default headers JSON (e.g. {"Authorization":"Bearer ..."})'
+              className="font-mono text-xs"
+            />
             <div className="flex items-center gap-2 text-xs">
               <Switch checked={pAuthOnly} onCheckedChange={setPAuthOnly} />
               <span>Require authenticated end-user session</span>
@@ -189,7 +223,6 @@ export const WebhooksClient = ({
               <Input value={oUrl} onChange={(e) => setOUrl(e.target.value)} placeholder="https://your-server.example/hook" />
               <Button
                 type="button"
-                size="sm"
                 onClick={async () => {
                   const res = await createOutboundWebhookAction(appId, {
                     name: oName,
@@ -205,6 +238,7 @@ export const WebhooksClient = ({
                   setOName("");
                   setOUrl("");
                   setLastSecret(res.signingSecret);
+                  toast.add({ title: "Outbound webhook created" });
                   router.refresh();
                 }}
               >
@@ -240,23 +274,32 @@ export const WebhooksClient = ({
             ) : (
               outboundHooks.map((h) => (
                 <div key={h.id} className="border-border flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-medium">{h.name}</p>
-                    <p className="text-muted-foreground font-mono text-[11px]">
+                    <p className="text-muted-foreground truncate font-mono text-[11px]">
                       {h.events.join(", ")}
                     </p>
                   </div>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="destructive"
-                    onClick={async () => {
-                      await deleteOutboundWebhookAction(appId, h.id);
-                      router.refresh();
-                    }}
-                  >
-                    <Trash2 className="size-3.5" />
-                  </Button>
+                  <div className="flex items-center gap-3">
+                    <Switch
+                      checked={h.active}
+                      onCheckedChange={async (checked) => {
+                        await toggleOutboundWebhookAction(appId, h.id, checked);
+                        router.refresh();
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      size="icon-xs"
+                      variant="destructive"
+                      onClick={async () => {
+                        await deleteOutboundWebhookAction(appId, h.id);
+                        router.refresh();
+                      }}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </div>
                 </div>
               ))
             )}

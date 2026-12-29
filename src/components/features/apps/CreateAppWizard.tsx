@@ -28,6 +28,13 @@ import {
 } from "@/components/shadcnui/card";
 import { Field, FieldError, FieldLabel } from "@/components/shadcnui/field";
 import { Input } from "@/components/shadcnui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shadcnui/select";
 import { Switch } from "@/components/shadcnui/switch";
 import { toast } from "@/components/shadcnui/toast";
 import { CopyButton } from "@/components/shared/CopyButton";
@@ -42,6 +49,12 @@ interface CreatedCredentials {
   secret: string;
   publicKey: string | null;
 }
+
+const RETENTION_OPTIONS: Record<string, string> = {
+  "7": "7 days (Neon Saver)",
+  "14": "14 days (Balanced)",
+  "30": "30 days",
+};
 
 const OPTIONAL_MODULES = [
   {
@@ -139,6 +152,13 @@ export const CreateAppWizard = ({ baseUrl }: { baseUrl: string }) => {
     });
   };
 
+  const onInvalid = () => {
+    toast.add({
+      title: "Check settings",
+      description: "Please fix highlighted validation errors before creating the app.",
+    });
+  };
+
   if (created) {
     const apiEndpoint = `${baseUrl.replace(/\/$/, "")}/api/1.3`;
     return (
@@ -219,7 +239,7 @@ export const CreateAppWizard = ({ baseUrl }: { baseUrl: string }) => {
 
   return (
     <form
-      onSubmit={form.handleSubmit(onSubmit)}
+      onSubmit={form.handleSubmit(onSubmit, onInvalid)}
       noValidate
       className="w-full space-y-6"
     >
@@ -303,6 +323,8 @@ export const CreateAppWizard = ({ baseUrl }: { baseUrl: string }) => {
                       {...field}
                       id={field.name}
                       type="number"
+                      min={5}
+                      max={43200}
                       onChange={(e) => field.onChange(Number(e.target.value))}
                     />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -319,6 +341,8 @@ export const CreateAppWizard = ({ baseUrl }: { baseUrl: string }) => {
                       {...field}
                       id={field.name}
                       type="number"
+                      min={0}
+                      max={720}
                       onChange={(e) => field.onChange(Number(e.target.value))}
                     />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -331,16 +355,24 @@ export const CreateAppWizard = ({ baseUrl }: { baseUrl: string }) => {
                 render={({ field }) => (
                   <Field>
                     <FieldLabel htmlFor={field.name}>Log Retention (days)</FieldLabel>
-                    <select
-                      id={field.name}
-                      value={field.value}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                      className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                    <Select
+                      items={RETENTION_OPTIONS}
+                      value={String(field.value)}
+                      onValueChange={(val) => {
+                        if (val === "7" || val === "14" || val === "30") {
+                          field.onChange(Number(val));
+                        }
+                      }}
                     >
-                      <option value={7}>7 days (Neon Saver)</option>
-                      <option value={14}>14 days (Balanced)</option>
-                      <option value={30}>30 days</option>
-                    </select>
+                      <SelectTrigger id={field.name} className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="7">7 days (Neon Saver)</SelectItem>
+                        <SelectItem value="14">14 days (Balanced)</SelectItem>
+                        <SelectItem value="30">30 days</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </Field>
                 )}
               />
@@ -366,7 +398,13 @@ export const CreateAppWizard = ({ baseUrl }: { baseUrl: string }) => {
               <Button
                 type="button"
                 onClick={async () => {
-                  const ok = await form.trigger(["name", "version"]);
+                  const ok = await form.trigger([
+                    "name",
+                    "version",
+                    "sessionDurationMinutes",
+                    "hwidResetCooldownHours",
+                    "logRetentionDays",
+                  ]);
                   if (ok) setStep(2);
                 }}
               >
@@ -419,17 +457,20 @@ export const CreateAppWizard = ({ baseUrl }: { baseUrl: string }) => {
                 <Controller
                   name="offlineGraceHours"
                   control={form.control}
-                  render={({ field }) => (
-                    <Field className="max-w-xs">
+                  render={({ field, fieldState }) => (
+                    <Field className="max-w-xs" data-invalid={fieldState.invalid}>
                       <FieldLabel htmlFor={field.name}>
                         Offline Grace Period (hours)
                       </FieldLabel>
                       <Input
-                      {...field}
-                      id={field.name}
-                      type="number"
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                    />
+                        {...field}
+                        id={field.name}
+                        type="number"
+                        min={1}
+                        max={720}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
                 />
@@ -441,17 +482,20 @@ export const CreateAppWizard = ({ baseUrl }: { baseUrl: string }) => {
                 <Controller
                   name="maxSeatsDefault"
                   control={form.control}
-                  render={({ field }) => (
-                    <Field className="max-w-xs">
+                  render={({ field, fieldState }) => (
+                    <Field className="max-w-xs" data-invalid={fieldState.invalid}>
                       <FieldLabel htmlFor={field.name}>
                         Default Seats per License
                       </FieldLabel>
                       <Input
-                      {...field}
-                      id={field.name}
-                      type="number"
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                    />
+                        {...field}
+                        id={field.name}
+                        type="number"
+                        min={1}
+                        max={1000}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
                 />

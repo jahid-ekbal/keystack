@@ -37,6 +37,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shadcnui/avatar";
 import { Button } from "@/components/shadcnui/button";
 import { signOut } from "@/lib/auth/auth-client";
+import { getInitials } from "@/lib/utils";
 import { useAppStore } from "@/stores/useAppStore";
 
 interface DashboardSidebarProps {
@@ -98,9 +99,7 @@ export const DashboardSidebar = ({ user }: DashboardSidebarProps) => {
         { href: `/apps/${currentAppId}/sessions`, label: "Sessions", icon: Activity },
         { href: `/apps/${currentAppId}/security`, label: "Security", icon: Shield },
         { href: `/apps/${currentAppId}/variables`, label: "Variables", icon: Sliders },
-        ...(activeApp?.featureFlagsEnabled
-          ? [{ href: `/apps/${currentAppId}/flags`, label: "Feature Flags", icon: Flag }]
-          : []),
+        { href: `/apps/${currentAppId}/flags`, label: "Feature Flags", icon: Flag },
         { href: `/apps/${currentAppId}/files`, label: "Files (B2)", icon: FileArchive },
         { href: `/apps/${currentAppId}/webhooks`, label: "Webhooks", icon: Webhook },
         { href: `/apps/${currentAppId}/logs`, label: "Logs", icon: ScrollText },
@@ -227,7 +226,7 @@ export const DashboardSidebar = ({ user }: DashboardSidebarProps) => {
           <Avatar className="size-8 shrink-0">
             {user.image && <AvatarImage src={user.image} alt={user.name} />}
             <AvatarFallback className="bg-primary/15 text-primary text-xs font-medium">
-              {user.name.slice(0, 2).toUpperCase()}
+              {getInitials(user.name)}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">

@@ -67,7 +67,12 @@ const BENTO_FEATURES = [
     Icon: ShieldCheck,
     className: "md:col-span-1",
     background: (
-      <div className="from-primary/10 absolute inset-0 bg-gradient-to-br via-transparent to-transparent" />
+      <div className="from-primary/10 absolute inset-0 bg-gradient-to-br via-transparent to-transparent">
+        <div className="text-muted-foreground/25 absolute top-4 right-5 text-right font-mono text-[11px] leading-5">
+          <div>X-Signature-Alg: Ed25519</div>
+          <div>X-Nonce: 8f9c2a...</div>
+        </div>
+      </div>
     ),
   },
   {
@@ -77,7 +82,12 @@ const BENTO_FEATURES = [
     Icon: Lock,
     className: "md:col-span-1",
     background: (
-      <div className="from-chart-3/10 absolute inset-0 bg-gradient-to-tr via-transparent to-transparent" />
+      <div className="from-chart-3/10 absolute inset-0 bg-gradient-to-tr via-transparent to-transparent">
+        <div className="text-muted-foreground/25 absolute top-4 right-5 text-right font-mono text-[11px] leading-5">
+          <div>format: keystack-lic-v1</div>
+          <div>grace: 48h · seats: N</div>
+        </div>
+      </div>
     ),
   },
   {
@@ -87,7 +97,12 @@ const BENTO_FEATURES = [
     Icon: HardDrive,
     className: "md:col-span-2",
     background: (
-      <div className="from-primary/10 absolute right-0 bottom-0 h-40 w-80 bg-gradient-to-tl via-transparent to-transparent" />
+      <div className="from-primary/10 absolute inset-0 bg-gradient-to-tl via-transparent to-transparent">
+        <div className="text-muted-foreground/25 absolute top-4 right-6 text-right font-mono text-[11px] leading-5">
+          <div>bucket: private-b2 · ttl: 120s</div>
+          <div>sha256: allowlisted-builds-only</div>
+        </div>
+      </div>
     ),
   },
   {
@@ -97,7 +112,12 @@ const BENTO_FEATURES = [
     Icon: Flag,
     className: "md:col-span-1",
     background: (
-      <div className="from-chart-2/10 absolute inset-0 bg-gradient-to-b via-transparent to-transparent" />
+      <div className="from-chart-2/10 absolute inset-0 bg-gradient-to-b via-transparent to-transparent">
+        <div className="text-muted-foreground/25 absolute top-4 right-5 text-right font-mono text-[11px] leading-5">
+          <div>killSwitch: false</div>
+          <div>minVersion: 1.0.0</div>
+        </div>
+      </div>
     ),
   },
   {
@@ -107,7 +127,12 @@ const BENTO_FEATURES = [
     Icon: Webhook,
     className: "md:col-span-1",
     background: (
-      <div className="from-chart-4/10 absolute inset-0 bg-gradient-to-b via-transparent to-transparent" />
+      <div className="from-chart-4/10 absolute inset-0 bg-gradient-to-b via-transparent to-transparent">
+        <div className="text-muted-foreground/25 absolute top-4 right-5 text-right font-mono text-[11px] leading-5">
+          <div>license.activated</div>
+          <div>X-KeyStack-Signature</div>
+        </div>
+      </div>
     ),
   },
   {
@@ -117,7 +142,12 @@ const BENTO_FEATURES = [
     Icon: Binary,
     className: "md:col-span-1",
     background: (
-      <div className="from-primary/10 absolute inset-0 bg-gradient-to-b via-transparent to-transparent" />
+      <div className="from-primary/10 absolute inset-0 bg-gradient-to-b via-transparent to-transparent">
+        <div className="text-muted-foreground/25 absolute top-4 right-5 text-right font-mono text-[11px] leading-5">
+          <div>argon2id · 19 MiB</div>
+          <div>aes-256-gcm at rest</div>
+        </div>
+      </div>
     ),
   },
 ];

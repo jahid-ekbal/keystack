@@ -20,16 +20,27 @@ Running record of UI element names, routes, form shapes, and flow gotchas discov
 
 ## UI element names
 
-- `banner public-header`: brand link `KeyStack`, `API Docs`, `button Toggle theme`, `Login`/`Get Started` (or `Open Console` when signed in).
+- `banner public-header`: brand link `KeyStack`, `API Docs` (`Docs` on mobile), `button Toggle theme`, `Login`/`Get Started` (or `Open Console` / `Console` when signed in).
 - Login form: `input#identifier`, `input#password`, `button[type=submit]`, `Sign in with Passkey`.
 - Dashboard/Admin sidebar: `Workspace` (`Dashboard`, `Applications`), contextual app links when inside `/apps/[appId]/*`, `Admin Panel` (admin only: `Overview`, `Users`, `All Apps`, `Audit Logs`, `Instance Settings`), `Account` (`Profile`, `Security`), footer sign out button (`aria-label="Sign out"`).
-- Topbar: `Toggle sidebar`, role badge (`Admin` or `User`), `button[aria-label="Toggle theme"]`.
+- Topbar: `Toggle sidebar`, route-aware section label, role badge (`Admin` or `User`), `button[aria-label="Toggle theme"]`.
+- Dialog modals: Admin `Reset Password` and `Ban`, End-User `Reset Pass` use shadcn `Dialog` instead of `window.prompt`.
+- Security tabs: `Blacklist (N)`, `IP Whitelist (N)`, `SHA-256 Hashes (N)`, `Ed25519 Keys`. Each tab shows a count that updates after add/delete.
+- End Users table columns: `Username`, `Subscriptions`, `HWID / Devices`, `Status`, `Last Login`, `Actions`. Bound rows show the HWID plus seat count like `HWID-ERIN-001 (1 seats)`; unbound rows show `Unbound`.
+- Licenses bulk form fields in order: Subscription, Mask, `Amount (max 500)`, Charset, Casing, Duration, Unit, Seats, `Note` (placeholder `Optional batch note`), `HWID-locked free trial key` toggle, `Generate Keys` button.
 
 ## Flow gotchas
 
-- `playwright-cli` browser session does not persist across separate shell invocations. Run open, login, navigation, screenshots, and close inside a single shell script call.
-- Run `bunx playwright-cli open --headed <url>` and always clean up session data and `.playwright-cli/` artifacts after verification.
+- `playwright-cli` package on npm is `@playwright/cli` (`npm install -g @playwright/cli@latest`), not deprecated `playwright-cli`.
+- While the browser stays open, separate `playwright-cli` shell invocations reuse the same live page and signed-in state. Refs are full handles like `f20e195` (snapshot round prefix plus element number); take a fresh snapshot and use the full ref after navigation or refresh. Close the browser only after verification and clean up session data plus `.playwright-cli/` artifacts.
+- Run `playwright-cli open --headed <url>` for visible verification. Use single-quoted PowerShell here-strings or single-quoted `-Pattern` arguments when filtering snapshots, so quotes in regexes do not break parsing.
+- Security `SHA-256 Hashes` flow: fill `64-character SHA-256 hex digest` and `Build label (e.g. v1.0.0 win64)`, click `Add Hash`; the row and tab count appear after `router.refresh()`. Delete is an icon-only trash button per row and applies immediately without a confirmation dialog.
+- Security `IP Whitelist` flow: single input placeholder `1.2.3.4 or 10.0.0.0/24`, `Note (optional)`, `Allow` button. `Blacklist` flow: type select, `Value to block`, `Reason (optional)`, `Block` button.
+- End Users `Reset HWID` applies immediately with no confirmation dialog: a toast appears and the row switches to `Unbound` after refresh. `Reset Pass` opens a shadcn dialog, while `Pause` and `Ban` act inline.
+- End Users and other app tables use icon-only trash buttons without accessible names; target them with `button` inside the row or via `eval` on row text.
 - In `shadcn` v4.24.1 (`base-vega`), generated files emit `import { cn } from "cn"`; rewrite to `import { cn } from "@/lib/utils"`.
-- In `NumberTicker`, rendering `value` initially prevents `0` flicker on instant route screenshots right after login redirects.
+- In `@base-ui/react/select`, pass `items` map to `Select` so `SelectValue` renders human-readable labels when the popup is closed.
+- In `src/components/shadcnui/card.tsx`, `CardContent` defaults to `flex flex-col`; horizontal layouts on `CardContent` must include `flex-row` or `sm:flex-row`. When a `sm:flex-row` `CardContent` holds multiple `Input` fields, give every input `flex-1`: a default `w-full` input takes 100% basis and squeezes an adjacent `flex-1` input down to its min width.
+- In `NumberTicker`, defaulting `startValue` to `value` prevents `0` or mid-animation flicker on instant route screenshots right after login redirects.
 - Backblaze B2 bucket (`keystack`) is Private, so avatars are served via `/api/storage/avatar/[uid]` instead of `S3_PUBLIC_URL`, and direct file uploads require CORS rules allowing `s3_put`, `s3_get`, `s3_head`.
 - `next dev` rewrites the `nextjs-agent-rules` block at the top of `AGENTS.md`. Keep it committed with working changes.

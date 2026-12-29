@@ -18,6 +18,7 @@ import {
 
 interface FeatureFlagsClientProps {
   appId: string;
+  featureFlagsEnabled: boolean;
   flags: Array<{
     id: string;
     key: string;
@@ -25,64 +26,85 @@ interface FeatureFlagsClientProps {
     killSwitch: boolean;
     description: string | null;
     minVersion: string | null;
+    payloadJson: string | null;
   }>;
 }
 
 export const FeatureFlagsClient = ({
   appId,
+  featureFlagsEnabled,
   flags,
 }: FeatureFlagsClientProps) => {
   const router = useRouter();
   const [key, setKey] = useState("");
   const [description, setDescription] = useState("");
   const [minVersion, setMinVersion] = useState("");
+  const [payloadJson, setPayloadJson] = useState("");
 
   return (
     <div className="space-y-6">
+      {!featureFlagsEnabled && (
+        <Card className="border-amber-500/30 bg-amber-500/5">
+          <CardContent className="p-4 text-xs">
+            Remote Feature Flags are currently disabled for this app. Enable the toggle in App Settings for clients to fetch flags via POST /api/1.3/flags.
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Add / Update Feature Flag</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-[200px_1fr_140px_auto]">
+        <CardContent className="space-y-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[200px_1fr_140px_auto]">
+            <Input
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              placeholder="beta_renderer"
+              className="font-mono"
+            />
+            <Input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Description"
+            />
+            <Input
+              value={minVersion}
+              onChange={(e) => setMinVersion(e.target.value)}
+              placeholder="Min ver (opt)"
+            />
+            <Button
+              type="button"
+              onClick={async () => {
+                const res = await upsertFeatureFlagAction(appId, {
+                  key,
+                  enabled: true,
+                  killSwitch: false,
+                  description,
+                  minVersion,
+                  payloadJson,
+                });
+                if (!res.ok) {
+                  toast.add({ title: "Error", description: res.error });
+                  return;
+                }
+                setKey("");
+                setDescription("");
+                setMinVersion("");
+                setPayloadJson("");
+                toast.add({ title: "Feature flag saved" });
+                router.refresh();
+              }}
+            >
+              Save Flag
+            </Button>
+          </div>
           <Input
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-            placeholder="beta_renderer"
-            className="font-mono"
+            value={payloadJson}
+            onChange={(e) => setPayloadJson(e.target.value)}
+            placeholder='Optional JSON payload (e.g. {"rollout": 50})'
+            className="font-mono text-xs"
           />
-          <Input
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Description"
-          />
-          <Input
-            value={minVersion}
-            onChange={(e) => setMinVersion(e.target.value)}
-            placeholder="Min ver (opt)"
-          />
-          <Button
-            type="button"
-            size="sm"
-            onClick={async () => {
-              const res = await upsertFeatureFlagAction(appId, {
-                key,
-                enabled: true,
-                killSwitch: false,
-                description,
-                minVersion,
-              });
-              if (!res.ok) {
-                toast.add({ title: "Error", description: res.error });
-                return;
-              }
-              setKey("");
-              setDescription("");
-              setMinVersion("");
-              router.refresh();
-            }}
-          >
-            Save Flag
-          </Button>
         </CardContent>
       </Card>
 
@@ -112,6 +134,11 @@ export const FeatureFlagsClient = ({
                       <code className="font-mono text-xs">{f.key}</code>
                       {f.description && (
                         <p className="text-muted-foreground text-[11px]">{f.description}</p>
+                      )}
+                      {f.payloadJson && (
+                        <p className="text-muted-foreground max-w-xs truncate font-mono text-[11px]">
+                          {f.payloadJson}
+                        </p>
                       )}
                     </TableCell>
                     <TableCell>

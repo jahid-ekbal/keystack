@@ -21,9 +21,12 @@ export const SecretField = ({
 }: SecretFieldProps) => {
   const [revealed, setRevealed] = useState(false);
 
-  const shown = revealed
-    ? value
-    : (maskedDisplay ?? `${value.slice(0, 6)}${"•".repeat(Math.max(8, value.length - 10))}${value.slice(-4)}`);
+  const defaultMasked =
+    value.length <= 12
+      ? "•".repeat(Math.max(8, value.length))
+      : `${value.slice(0, 6)}${"•".repeat(16)}${value.slice(-4)}`;
+
+  const shown = revealed ? value : (maskedDisplay ?? defaultMasked);
 
   return (
     <div

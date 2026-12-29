@@ -20,6 +20,7 @@ import { Input } from "@/components/shadcnui/input";
 import { toast } from "@/components/shadcnui/toast";
 import { QrProfileCard } from "@/components/shared/QrProfileCard";
 import { changePassword } from "@/lib/auth/auth-client";
+import { getInitials } from "@/lib/utils";
 import { formatDateShort } from "@/lib/utils/formatDate";
 import {
   changePasswordSchema,
@@ -167,11 +168,11 @@ export const ProfileClient = ({
               Images are resized to 256x256 WebP with Sharp and stored privately in Backblaze B2.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-wrap items-center gap-5">
-            <Avatar className="size-20">
+          <CardContent className="flex-col items-start gap-5 sm:flex-row sm:items-center">
+            <Avatar className="size-20 shrink-0">
               {avatarUrl && <AvatarImage src={avatarUrl} alt={user.name} />}
               <AvatarFallback className="bg-primary/15 text-primary text-2xl font-semibold">
-                {user.name.slice(0, 2).toUpperCase()}
+                {getInitials(user.name)}
               </AvatarFallback>
             </Avatar>
             <div className="space-y-2">

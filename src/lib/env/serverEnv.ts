@@ -23,11 +23,9 @@ export const serverEnv = createEnv({
     BETTER_AUTH_ALLOWED_ORIGINS: z.string().optional(),
     BETTER_AUTH_TELEMETRY: z.enum(["1", "0"]).optional(),
 
-    KEYSTACK_ENCRYPTION_KEY: z
-      .string()
-      .regex(/^[0-9a-fA-F]{64}$/, {
-        error: "KEYSTACK_ENCRYPTION_KEY must be 64 hex characters (32 bytes)",
-      }),
+    KEYSTACK_ENCRYPTION_KEY: z.string().regex(/^[0-9a-fA-F]{64}$/, {
+      error: "KEYSTACK_ENCRYPTION_KEY must be 64 hex characters (32 bytes)",
+    }),
     CRON_SECRET: z
       .string()
       .min(16, { error: "CRON_SECRET must be at least 16 characters" }),
@@ -39,15 +37,24 @@ export const serverEnv = createEnv({
     S3_BUCKET_NAME: z.string().optional().default(""),
     S3_PUBLIC_URL: z.url().optional(),
 
+    // Opt-in only for local webhook testing; keep unset in production.
+    KEYSTACK_ALLOW_PRIVATE_WEBHOOKS: z.enum(["1", "0"]).optional(),
+
     SEED_ADMIN_EMAIL: z.email().default("admin@keystack.app"),
     SEED_ADMIN_USERNAME: z.string().min(3).default("admin"),
     SEED_ADMIN_NAME: z.string().min(1).default("KeyStack Admin"),
-    SEED_ADMIN_PASSWORD: z.string().min(8).default("keystack.SEED_ADMIN_PASSWORD"),
+    SEED_ADMIN_PASSWORD: z
+      .string()
+      .min(8)
+      .default("keystack.SEED_ADMIN_PASSWORD"),
 
     SEED_USER_EMAIL: z.email().default("demo@keystack.app"),
     SEED_USER_USERNAME: z.string().min(3).default("demouser"),
     SEED_USER_NAME: z.string().min(1).default("Demo Developer"),
-    SEED_USER_PASSWORD: z.string().min(8).default("keystack.SEED_USER_PASSWORD"),
+    SEED_USER_PASSWORD: z
+      .string()
+      .min(8)
+      .default("keystack.SEED_USER_PASSWORD"),
   },
   experimental__runtimeEnv: process.env,
   emptyStringAsUndefined: true,

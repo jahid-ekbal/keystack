@@ -228,6 +228,20 @@ export const featureFlagSchema = z.object({
 });
 export type FeatureFlagInput = z.infer<typeof featureFlagSchema>;
 
+const httpUrlSchema = z
+  .url({ error: "Enter a valid destination URL" })
+  .refine(
+    (val) => {
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    },
+    { error: "Destination URL must use http:// or https://" },
+  );
+
 export const proxyWebhookSchema = z.object({
   name: z
     .string()
@@ -235,7 +249,7 @@ export const proxyWebhookSchema = z.object({
     .min(2)
     .max(48)
     .regex(/^[a-zA-Z0-9_.-]+$/, { error: "Use letters, numbers, _, ., -" }),
-  url: z.url({ error: "Enter a valid destination URL" }),
+  url: httpUrlSchema,
   method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]).default("POST"),
   defaultHeadersJson: z.string().optional().default(""),
   authenticatedOnly: z.boolean().default(true),
@@ -244,7 +258,7 @@ export type ProxyWebhookInput = z.infer<typeof proxyWebhookSchema>;
 
 export const outboundWebhookSchema = z.object({
   name: z.string().trim().min(2).max(64),
-  url: z.url({ error: "Enter a valid destination URL" }),
+  url: httpUrlSchema,
   events: z.array(z.string()).min(1, { error: "Select at least one event" }),
   maxRetries: z.number().int().min(0).max(5).default(3),
   active: z.boolean().default(true),

@@ -19,7 +19,7 @@ interface BorderBeamProps {
 
 export const BorderBeam = ({
   className,
-  size = 64,
+  size = 80,
   delay = 0,
   duration = 6,
   colorFrom = "#6366f1",
@@ -48,7 +48,7 @@ export const BorderBeam = ({
         style={
           {
             width: size,
-            offsetPath: `rect(0 auto auto 0 round ${size}px)`,
+            offsetPath: "rect(0 auto auto 0 round 16px)",
             "--color-from": colorFrom,
             "--color-to": colorTo,
             ...style,

@@ -2,13 +2,20 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, RefreshCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/shadcnui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shadcnui/card";
 import { Field, FieldError, FieldLabel } from "@/components/shadcnui/field";
 import { Input } from "@/components/shadcnui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shadcnui/select";
 import { Switch } from "@/components/shadcnui/switch";
 import { toast } from "@/components/shadcnui/toast";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -29,6 +36,12 @@ interface AppSettingsClientProps {
   initialValues: UpdateAppSettingsInput;
 }
 
+const RETENTION_OPTIONS: Record<string, string> = {
+  "7": "7 days",
+  "14": "14 days",
+  "30": "30 days",
+};
+
 export const AppSettingsClient = ({
   appId,
   initialSecret,
@@ -42,6 +55,11 @@ export const AppSettingsClient = ({
     resolver: zodResolver(updateAppSettingsSchema),
     defaultValues: initialValues,
     mode: "all",
+  });
+
+  const watchOfflineLic = useWatch({
+    control: form.control,
+    name: "offlineLicEnabled",
   });
 
   const onSubmit = async (values: UpdateAppSettingsInput) => {
@@ -111,49 +129,76 @@ export const AppSettingsClient = ({
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <Controller
                 name="sessionDurationMinutes"
                 control={form.control}
-                render={({ field }) => (
-                  <Field>
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={field.name}>Session TTL (min)</FieldLabel>
                     <Input
                       {...field}
                       id={field.name}
                       type="number"
+                      min={5}
+                      max={43200}
                       onChange={(e) => field.onChange(Number(e.target.value))}
                     />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+              <Controller
+                name="antiReplayWindowSec"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={field.name}>Anti-Replay (sec)</FieldLabel>
+                    <Input
+                      {...field}
+                      id={field.name}
+                      type="number"
+                      min={10}
+                      max={300}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                    />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
               />
               <Controller
                 name="offlineGraceHours"
                 control={form.control}
-                render={({ field }) => (
-                  <Field>
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={field.name}>Offline Grace (hr)</FieldLabel>
                     <Input
                       {...field}
                       id={field.name}
                       type="number"
+                      min={1}
+                      max={720}
                       onChange={(e) => field.onChange(Number(e.target.value))}
                     />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
               />
               <Controller
                 name="maxSeatsDefault"
                 control={form.control}
-                render={({ field }) => (
-                  <Field>
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={field.name}>Default Seats</FieldLabel>
                     <Input
                       {...field}
                       id={field.name}
                       type="number"
+                      min={1}
+                      max={1000}
                       onChange={(e) => field.onChange(Number(e.target.value))}
                     />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
               />
@@ -163,16 +208,24 @@ export const AppSettingsClient = ({
                 render={({ field }) => (
                   <Field>
                     <FieldLabel htmlFor={field.name}>Log Retention</FieldLabel>
-                    <select
-                      id={field.name}
-                      value={field.value}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                      className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                    <Select
+                      items={RETENTION_OPTIONS}
+                      value={String(field.value)}
+                      onValueChange={(val) => {
+                        if (val === "7" || val === "14" || val === "30") {
+                          field.onChange(Number(val));
+                        }
+                      }}
                     >
-                      <option value={7}>7 days</option>
-                      <option value={14}>14 days</option>
-                      <option value={30}>30 days</option>
-                    </select>
+                      <SelectTrigger id={field.name} className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="7">7 days</SelectItem>
+                        <SelectItem value="14">14 days</SelectItem>
+                        <SelectItem value="30">30 days</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </Field>
                 )}
               />
@@ -196,19 +249,33 @@ export const AppSettingsClient = ({
                 ["outboundWebhooksEnabled", "Outbound Event Webhooks"],
                 ["paused", "Pause Application"],
               ] as const
-            ).map(([name, label]) => (
-              <Controller
-                key={name}
-                name={name}
-                control={form.control}
-                render={({ field }) => (
-                  <div className="border-border flex items-center justify-between rounded-lg border px-4 py-3">
-                    <span className="text-sm">{label}</span>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                  </div>
-                )}
-              />
-            ))}
+            ).map(([name, label]) => {
+              const lockedEd25519 = name === "ed25519Enabled" && watchOfflineLic;
+              return (
+                <Controller
+                  key={name}
+                  name={name}
+                  control={form.control}
+                  render={({ field }) => (
+                    <div className="border-border flex items-center justify-between gap-2 rounded-lg border px-4 py-3">
+                      <div className="min-w-0">
+                        <span className="text-sm">{label}</span>
+                        {lockedEd25519 && (
+                          <p className="text-muted-foreground text-[11px]">
+                            Required by Offline Licensing (.lic)
+                          </p>
+                        )}
+                      </div>
+                      <Switch
+                        checked={lockedEd25519 ? true : field.value}
+                        disabled={lockedEd25519}
+                        onCheckedChange={field.onChange}
+                      />
+                    </div>
+                  )}
+                />
+              );
+            })}
           </CardContent>
         </Card>
 

@@ -5,12 +5,33 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { hash } from "@node-rs/argon2";
 
-const databaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
-if (!databaseUrl) {
+const rawDatabaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
+if (!rawDatabaseUrl) {
   throw new Error("DATABASE_URL is required to run seed.ts");
 }
 
-const pool = new Pool({ connectionString: databaseUrl, max: 2 });
+const normalizeConnectionString = (rawUrl: string): string => {
+  try {
+    const parsed = new URL(rawUrl);
+    const sslMode = parsed.searchParams.get("sslmode");
+    const libpqCompat = parsed.searchParams.get("uselibpqcompat");
+    if (
+      libpqCompat !== "true" &&
+      (sslMode === "require" || sslMode === "prefer" || sslMode === "verify-ca")
+    ) {
+      parsed.searchParams.set("sslmode", "verify-full");
+      return parsed.toString();
+    }
+    return rawUrl;
+  } catch {
+    return rawUrl;
+  }
+};
+
+const pool = new Pool({
+  connectionString: normalizeConnectionString(rawDatabaseUrl),
+  max: 2,
+});
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
@@ -47,20 +68,44 @@ const upsertSeedUser = async (params: {
   const normalizedUsername = params.username.trim().toLowerCase();
   const passwordHash = await hashArgon2(params.password);
 
-  const existing = await prisma.user.findUnique({
-    where: { email: normalizedEmail },
+  // Look up by email or username so env changes do not collide on unique constraints
+  const existing = await prisma.user.findFirst({
+    where: {
+      OR: [{ email: normalizedEmail }, { username: normalizedUsername }],
+    },
     include: { accounts: true },
   });
 
   if (existing) {
+    const emailConflict =
+      existing.email !== normalizedEmail
+        ? await prisma.user.findUnique({
+            where: { email: normalizedEmail },
+            select: { id: true },
+          })
+        : null;
+    const usernameConflict =
+      existing.username !== normalizedUsername
+        ? await prisma.user.findUnique({
+            where: { username: normalizedUsername },
+            select: { id: true },
+          })
+        : null;
+
     const updatedUser = await prisma.user.update({
       where: { id: existing.id },
       data: {
         name: params.name,
-        username: existing.username ?? normalizedUsername,
-        displayUsername: existing.displayUsername ?? params.username,
+        email: emailConflict ? existing.email : normalizedEmail,
+        emailVerified: true,
+        username: usernameConflict ? existing.username : normalizedUsername,
+        displayUsername: usernameConflict
+          ? existing.displayUsername ?? params.username
+          : params.username,
         role: params.role,
         banned: false,
+        banReason: null,
+        banExpires: null,
       },
     });
     const credAccount = existing.accounts.find(
@@ -69,7 +114,7 @@ const upsertSeedUser = async (params: {
     if (credAccount) {
       await prisma.account.update({
         where: { id: credAccount.id },
-        data: { password: passwordHash },
+        data: { password: passwordHash, accountId: updatedUser.id },
       });
     } else {
       await prisma.account.create({
@@ -88,7 +133,7 @@ const upsertSeedUser = async (params: {
   const userId = crypto.randomUUID();
   const uid = await generateUniqueUid();
 
-  const created = await prisma.user.create({
+  return await prisma.user.create({
     data: {
       id: userId,
       name: params.name,
@@ -109,7 +154,6 @@ const upsertSeedUser = async (params: {
       },
     },
   });
-  return created;
 };
 
 const main = async () => {

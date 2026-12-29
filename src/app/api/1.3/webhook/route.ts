@@ -6,6 +6,7 @@ import {
 } from "@/lib/api/v13-pipeline";
 import { decryptSecret } from "@/lib/crypto/encryption";
 import prisma from "@/lib/dbClient/prisma";
+import { WebhookBlockedError, safeWebhookFetch } from "@/lib/security/ssrf";
 import { apiJson } from "@/lib/utils/api-response";
 
 export const runtime = "nodejs";
@@ -24,15 +25,13 @@ export const POST = async (req: Request) => {
 
   const { app, ed25519PrivateKeyPem, ip, nonce } = check.ctx;
   const webname =
-    typeof body.parsed.webname === "string"
-      ? body.parsed.webname.trim()
-      : typeof body.parsed.webhook === "string"
-        ? body.parsed.webhook.trim()
-        : "";
+    typeof body.parsed.webname === "string" ? body.parsed.webname.trim()
+    : typeof body.parsed.webhook === "string" ? body.parsed.webhook.trim()
+    : "";
   const sessionid =
-    typeof body.parsed.sessionid === "string"
-      ? body.parsed.sessionid.trim()
-      : "";
+    typeof body.parsed.sessionid === "string" ?
+      body.parsed.sessionid.trim()
+    : "";
 
   if (!webname) {
     return apiJson(
@@ -82,15 +81,14 @@ export const POST = async (req: Request) => {
   }
 
   const customHeaders =
-    typeof body.parsed.headers === "object" && body.parsed.headers !== null
-      ? (body.parsed.headers as Record<string, string>)
-      : {};
+    typeof body.parsed.headers === "object" && body.parsed.headers !== null ?
+      (body.parsed.headers as Record<string, string>)
+    : {};
   const payload = body.parsed.body ?? body.parsed.params ?? null;
 
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    const res = await fetch(targetUrl, {
+    const res = await safeWebhookFetch({
+      url: targetUrl,
       method: hook.method,
       headers: {
         "Content-Type": "application/json",
@@ -98,38 +96,52 @@ export const POST = async (req: Request) => {
         ...customHeaders,
       },
       body:
-        hook.method === "GET" || hook.method === "DELETE" || payload === null
-          ? undefined
-          : typeof payload === "string"
-            ? payload
-            : JSON.stringify(payload),
-      signal: controller.signal,
+        hook.method === "GET" || hook.method === "DELETE" || payload === null ?
+          undefined
+        : typeof payload === "string" ? payload
+        : JSON.stringify(payload),
+      timeoutMs: 8000,
+      maxResponseBytes: 64 * 1024,
     });
-    clearTimeout(timer);
-    const responseText = await res.text();
+    const ok = res.statusCode >= 200 && res.statusCode < 300;
 
     await recordAppAudit({
       appId: app.id,
       event: "webhook.proxied",
       ip,
-      metadata: { webhook: hook.name, statusCode: res.status },
+      metadata: { webhook: hook.name, statusCode: res.statusCode },
       retentionDays: app.logRetentionDays,
     });
 
     return apiJson(
       {
-        success: res.ok,
-        statusCode: res.status,
-        response: responseText.slice(0, 8192),
+        success: ok,
+        statusCode: res.statusCode,
+        response: res.body.slice(0, 8192),
       },
-      { status: res.ok ? 200 : 502, ed25519PrivateKeyPem, nonce },
+      { status: ok ? 200 : 502, ed25519PrivateKeyPem, nonce },
     );
   } catch (err) {
+    if (err instanceof WebhookBlockedError) {
+      await recordAppAudit({
+        appId: app.id,
+        event: "webhook.blocked",
+        ip,
+        metadata: { webhook: hook.name, code: err.code },
+        retentionDays: app.logRetentionDays,
+      });
+      return apiJson(
+        { success: false, message: err.message },
+        { status: 403, ed25519PrivateKeyPem, nonce },
+      );
+    }
     return apiJson(
       {
         success: false,
         message:
-          err instanceof Error ? err.message : "Failed to reach webhook target.",
+          err instanceof Error ?
+            err.message
+          : "Failed to reach webhook target.",
       },
       { status: 502, ed25519PrivateKeyPem, nonce },
     );
